@@ -1,0 +1,13 @@
+# Environment files (never push secrets to GitHub)
+.env
+server/.env
+*.env
+
+# Dependencies
+node_modules
+server/node_modules
+MyPortfolio/node_modules
+
+# Build files
+dist
+.DS_Store
