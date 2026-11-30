@@ -7,6 +7,7 @@ interface AdminContextType {
   isLoginModalOpen: boolean;
   openLoginModal: () => void;
   closeLoginModal: () => void;
+  loginWithPassword: (pass: string) => Promise<boolean>;
   loginWithCredentials: (email: string, pass: string) => Promise<{ success: boolean; message?: string }>;
   logout: () => void;
 }
@@ -53,6 +54,11 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   };
 
+  const loginWithPassword = async (pass: string): Promise<boolean> => {
+    const res = await loginWithCredentials(adminEmail, pass);
+    return res.success;
+  };
+
   const logout = () => {
     setIsAdmin(false);
     localStorage.removeItem('portfolio_admin_token');
@@ -67,6 +73,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         isLoginModalOpen,
         openLoginModal: () => setIsLoginModalOpen(true),
         closeLoginModal: () => setIsLoginModalOpen(false),
+        loginWithPassword,
         loginWithCredentials,
         logout,
       }}

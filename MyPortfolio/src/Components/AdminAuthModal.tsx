@@ -17,10 +17,10 @@ export const AdminAuthModal: React.FC = () => {
 
   if (!isLoginModalOpen) return null;
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
-    const success = loginWithPassword(password);
+    const success = await loginWithPassword(password);
     if (!success) {
       setErrorMsg('Invalid password. Please try again.');
     } else {
