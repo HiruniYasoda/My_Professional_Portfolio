@@ -1,11 +1,12 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { API_BASE_URL } from '../services/api';
 
 interface AdminContextType {
   isAdmin: boolean;
+  adminEmail: string;
   isLoginModalOpen: boolean;
   openLoginModal: () => void;
   closeLoginModal: () => void;
-  loginWithPassword: (pass: string) => boolean;
   loginWithCredentials: (email: string, pass: string) => Promise<{ success: boolean; message?: string }>;
   logout: () => void;
 }
@@ -14,48 +15,58 @@ const AdminContext = createContext<AdminContextType | undefined>(undefined);
 
 export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [isAdmin, setIsAdmin] = useState<boolean>(false);
+  const [adminEmail, setAdminEmail] = useState<string>('hirunisethmini@gmail.com');
   const [isLoginModalOpen, setIsLoginModalOpen] = useState<boolean>(false);
 
   useEffect(() => {
-    // Restore saved admin login state on refresh
-    const savedAdmin = localStorage.getItem('portfolio_admin_active');
-    if (savedAdmin === 'true') {
+    // Check if token exists on load
+    const token = localStorage.getItem('portfolio_admin_token');
+    const savedEmail = localStorage.getItem('portfolio_admin_email');
+    if (token) {
       setIsAdmin(true);
+      if (savedEmail) setAdminEmail(savedEmail);
     }
   }, []);
 
-  const loginWithPassword = (pass: string): boolean => {
-    const HARDCODED_PASS = 'Hiruni@2003';
-    if (pass === HARDCODED_PASS || pass.trim().toLowerCase() === HARDCODED_PASS.toLowerCase()) {
-      setIsAdmin(true);
-      localStorage.setItem('portfolio_admin_active', 'true');
-      setIsLoginModalOpen(false);
-      return true;
-    }
-    return false;
-  };
+  const loginWithCredentials = async (email: string, pass: string) => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/admin/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password: pass }),
+      });
 
-  const loginWithCredentials = async (_email: string, pass: string) => {
-    const success = loginWithPassword(pass);
-    if (success) {
-      return { success: true };
+      const data = await res.json();
+
+      if (res.ok && data.success) {
+        setIsAdmin(true);
+        setAdminEmail(data.email || email);
+        localStorage.setItem('portfolio_admin_token', data.token);
+        localStorage.setItem('portfolio_admin_email', data.email || email);
+        setIsLoginModalOpen(false);
+        return { success: true };
+      }
+
+      return { success: false, message: data.message || 'Invalid credentials' };
+    } catch (err: any) {
+      return { success: false, message: 'Could not connect to backend server. Make sure it is running!' };
     }
-    return { success: false, message: 'Invalid password. Password is Hiruni@2003' };
   };
 
   const logout = () => {
     setIsAdmin(false);
-    localStorage.removeItem('portfolio_admin_active');
+    localStorage.removeItem('portfolio_admin_token');
+    localStorage.removeItem('portfolio_admin_email');
   };
 
   return (
     <AdminContext.Provider
       value={{
         isAdmin,
+        adminEmail,
         isLoginModalOpen,
         openLoginModal: () => setIsLoginModalOpen(true),
         closeLoginModal: () => setIsLoginModalOpen(false),
-        loginWithPassword,
         loginWithCredentials,
         logout,
       }}
