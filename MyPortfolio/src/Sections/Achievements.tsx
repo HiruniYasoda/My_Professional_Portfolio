@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { apiRequest } from '../services/api';
 import { motion } from 'framer-motion';
 import { Youtube, Pencil } from 'lucide-react';
 import AchievementCard from '../Components/ACard';
@@ -66,19 +67,25 @@ const Achievements: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
-    const saved = localStorage.getItem('portfolio_achievements_data');
-    if (saved) {
-      try {
-        setData(JSON.parse(saved));
-      } catch (e) {
-        console.error('Failed to parse achievements data', e);
-      }
-    }
+    apiRequest<AchievementsData>('/achievements')
+      .then((serverData) => {
+        if (serverData && serverData.achievements && serverData.achievements.length > 0) {
+          setData(serverData);
+        }
+      })
+      .catch((err) => console.log('Using default achievements fallback:', err));
   }, []);
 
-  const handleSave = (updated: AchievementsData) => {
+  const handleSave = async (updated: AchievementsData) => {
     setData(updated);
-    localStorage.setItem('portfolio_achievements_data', JSON.stringify(updated));
+    try {
+      await apiRequest('/achievements', {
+        method: 'PUT',
+        body: JSON.stringify(updated),
+      });
+    } catch (err: any) {
+      alert(err.message || 'Failed to save achievements to database. Ensure you are logged in!');
+    }
   };
 
   const teamName = data.teamName || 'Idea Igniters';

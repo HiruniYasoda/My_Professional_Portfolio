@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { apiRequest } from '../services/api';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus } from 'lucide-react';
 import { Category, Project, projectsData as initialProjects } from '../data/ProjectData';
@@ -11,29 +12,65 @@ const ProjectsSection: React.FC = () => {
   const { isAdmin } = useAdmin();
   const categories: Category[] = ['Web Projects', 'Mobile App', 'Systems', 'Concept & UX'];
   const [activeTab, setActiveTab] = useState<Category>('Web Projects');
-  
+
   const [projectsList, setProjectsList] = useState<Project[]>(initialProjects);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  
+
   // Admin Edit Modal States
   const [isEditModalOpen, setIsEditModalOpen] = useState<boolean>(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
 
   const filteredProjects = projectsList.filter((p) => p.category === activeTab);
 
-  const handleSaveProject = (savedProject: Project) => {
-    setProjectsList((prev) => {
-      const exists = prev.some((p) => String(p.id) === String(savedProject.id));
-      if (exists) {
-        return prev.map((p) => (String(p.id) === String(savedProject.id) ? savedProject : p));
+  // 1. Fetch from MongoDB on load
+  useEffect(() => {
+    apiRequest<Project[]>('/projects')
+      .then((data) => {
+        if (data && data.length > 0) {
+          setProjectsList(data);
+        }
+      })
+      .catch((err) => console.log('Using default projects fallback:', err));
+  }, []);
+
+  // 2. Save (Create or Update) via API
+  const handleSaveProject = async (savedProject: Project) => {
+    try {
+      const isNew = !(savedProject as any)._id && !savedProject.id?.toString().match(/^[0-9a-fA-F]{24}$/);
+      let result: Project;
+
+      if (isNew) {
+        result = await apiRequest<Project>('/projects', {
+          method: 'POST',
+          body: JSON.stringify(savedProject),
+        });
+        setProjectsList((prev) => [result, ...prev]);
+      } else {
+        const id = (savedProject as any)._id || savedProject.id;
+        result = await apiRequest<Project>(`/projects/${id}`, {
+          method: 'PUT',
+          body: JSON.stringify(savedProject),
+        });
+        setProjectsList((prev) =>
+          prev.map((p) => (((p as any)._id || p.id) === id ? result : p))
+        );
       }
-      return [...prev, savedProject];
-    });
+      setIsEditModalOpen(false);
+    } catch (err: any) {
+      alert(err.message || 'Failed to save project. Ensure you are logged in as admin!');
+    }
   };
 
-  const handleDeleteProject = (id: string | number) => {
-    setProjectsList((prev) => prev.filter((p) => String(p.id) !== String(id)));
+  // 3. Delete via API
+  const handleDeleteProject = async (id: string | number) => {
+    try {
+      await apiRequest(`/projects/${id}`, { method: 'DELETE' });
+      setProjectsList((prev) => prev.filter((p) => ((p as any)._id || p.id) !== id));
+    } catch (err: any) {
+      alert(err.message || 'Failed to delete project');
+    }
   };
+
 
   const openAddModal = () => {
     setEditingProject(null);
@@ -73,9 +110,8 @@ const ProjectsSection: React.FC = () => {
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`relative px-5 md:px-8 py-2.5 rounded-full text-sm md:text-base font-semibold transition-colors duration-300 z-10 ${
-                  activeTab === tab ? 'text-white' : 'text-slate-400 hover:text-white'
-                }`}
+                className={`relative px-5 md:px-8 py-2.5 rounded-full text-sm md:text-base font-semibold transition-colors duration-300 z-10 ${activeTab === tab ? 'text-white' : 'text-slate-400 hover:text-white'
+                  }`}
               >
                 {activeTab === tab && (
                   <motion.div
