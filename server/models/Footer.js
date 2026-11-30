@@ -12,7 +12,7 @@ const footerSchema = new mongoose.Schema(
         instagramUrl: { type: String, default: 'https://instagram.com' },
         copyrightText: { type: String, default: 'Designed & Developed by Hiruni Yasoda' },
     },
-    { timestamps: true }
+    { timestamps: true, strict: false }
 );
 
 export const Footer = mongoose.model('Footer', footerSchema);

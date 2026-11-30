@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { apiRequest } from '../services/api';
 import { motion } from 'framer-motion';
 import { Pencil } from 'lucide-react';
 import { useAdmin } from '../Context/AdminContext';
@@ -29,30 +30,40 @@ const IntroSection: React.FC = () => {
   const [isImageModalOpen, setIsImageModalOpen] = useState(false);
 
   useEffect(() => {
-    const savedText = localStorage.getItem('portfolio_intro_text');
-    const savedImage = localStorage.getItem('portfolio_intro_image');
-
-    if (savedText) {
-      try {
-        setIntroText(JSON.parse(savedText));
-      } catch (e) {
-        console.error('Error loading intro text', e);
-      }
-    }
-
-    if (savedImage) {
-      setProfileImage(savedImage);
-    }
+    apiRequest<any>('/profile')
+      .then((serverData) => {
+        if (serverData?.introText) {
+          setIntroText(serverData.introText);
+        }
+        if (serverData?.introImage) {
+          setProfileImage(serverData.introImage);
+        }
+      })
+      .catch((err) => console.log('Using default intro fallback:', err));
   }, []);
 
-  const handleSaveText = (updatedText: IntroTextData) => {
+  const handleSaveText = async (updatedText: IntroTextData) => {
     setIntroText(updatedText);
-    localStorage.setItem('portfolio_intro_text', JSON.stringify(updatedText));
+    try {
+      await apiRequest('/profile', {
+        method: 'PUT',
+        body: JSON.stringify({ introText: updatedText }),
+      });
+    } catch (err: any) {
+      alert(err.message || 'Failed to save intro text. Ensure you are logged in!');
+    }
   };
 
-  const handleSaveImage = (newImage: string) => {
+  const handleSaveImage = async (newImage: string) => {
     setProfileImage(newImage);
-    localStorage.setItem('portfolio_intro_image', newImage);
+    try {
+      await apiRequest('/profile', {
+        method: 'PUT',
+        body: JSON.stringify({ introImage: newImage }),
+      });
+    } catch (err: any) {
+      alert(err.message || 'Failed to save image. Ensure you are logged in!');
+    }
   };
 
   return (

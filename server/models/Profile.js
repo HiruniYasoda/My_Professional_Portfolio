@@ -27,7 +27,7 @@ const profileSchema = new mongoose.Schema(
             },
         ],
     },
-    { timestamps: true }
+    { timestamps: true, strict: false }
 );
 
 export const Profile = mongoose.model('Profile', profileSchema);

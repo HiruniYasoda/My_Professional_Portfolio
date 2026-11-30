@@ -26,7 +26,7 @@ const skillSchema = new mongoose.Schema(
             },
         ],
     },
-    { timestamps: true }
+    { timestamps: true, strict: false }
 );
 
 export const Skill = mongoose.model('Skill', skillSchema);

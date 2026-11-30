@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { apiRequest } from '../services/api';
 import { motion } from 'framer-motion';
 import { Pencil } from 'lucide-react';
 import VolunteeringCard from '../Components/VCard';
@@ -43,19 +44,25 @@ const Volunteering: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
-    const saved = localStorage.getItem('portfolio_volunteering_data');
-    if (saved) {
-      try {
-        setData(JSON.parse(saved));
-      } catch (e) {
-        console.error('Failed to parse volunteering data', e);
-      }
-    }
+    apiRequest<VolunteeringSectionData>('/volunteering')
+      .then((serverData) => {
+        if (serverData && serverData.volunteering && serverData.volunteering.length > 0) {
+          setData(serverData);
+        }
+      })
+      .catch((err) => console.log('Using default volunteering fallback:', err));
   }, []);
 
-  const handleSave = (updated: VolunteeringSectionData) => {
+  const handleSave = async (updated: VolunteeringSectionData) => {
     setData(updated);
-    localStorage.setItem('portfolio_volunteering_data', JSON.stringify(updated));
+    try {
+      await apiRequest('/volunteering', {
+        method: 'PUT',
+        body: JSON.stringify(updated),
+      });
+    } catch (err: any) {
+      alert(err.message || 'Failed to save volunteering to database. Ensure you are logged in!');
+    }
   };
 
   return (

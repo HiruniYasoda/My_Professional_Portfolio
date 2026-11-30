@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { apiRequest } from '../services/api';
 import { motion } from 'framer-motion';
 import {
   Send,
@@ -94,19 +95,25 @@ const ContactSection: React.FC = () => {
   const PUBLIC_KEY = 'g_-VssX9A2YuuYmc9';
 
   useEffect(() => {
-    const saved = localStorage.getItem('portfolio_contact_data');
-    if (saved) {
-      try {
-        setContactData(JSON.parse(saved));
-      } catch (e) {
-        console.error('Failed to parse contact data', e);
-      }
-    }
+    apiRequest<ContactSectionData>('/contact')
+      .then((serverData) => {
+        if (serverData && serverData.links && serverData.links.length > 0) {
+          setContactData(serverData);
+        }
+      })
+      .catch((err) => console.log('Using default contact fallback:', err));
   }, []);
 
-  const handleSave = (updated: ContactSectionData) => {
+  const handleSave = async (updated: ContactSectionData) => {
     setContactData(updated);
-    localStorage.setItem('portfolio_contact_data', JSON.stringify(updated));
+    try {
+      await apiRequest('/contact', {
+        method: 'PUT',
+        body: JSON.stringify(updated),
+      });
+    } catch (err: any) {
+      alert(err.message || 'Failed to save contact data. Ensure you are logged in!');
+    }
   };
 
   const handleQuickMail = (e: React.MouseEvent) => {

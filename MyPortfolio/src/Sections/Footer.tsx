@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { apiRequest } from '../services/api';
 import { motion } from 'framer-motion';
 import { Github, Linkedin, Instagram, Facebook, Mail, Heart, Lock, ShieldCheck, Pencil } from 'lucide-react';
 import { useAdmin } from '../Context/AdminContext';
@@ -26,19 +27,25 @@ const Footer: React.FC = () => {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
   useEffect(() => {
-    const saved = localStorage.getItem('portfolio_footer_data');
-    if (saved) {
-      try {
-        setFooterData(JSON.parse(saved));
-      } catch (e) {
-        console.error('Failed to parse footer data', e);
-      }
-    }
+    apiRequest<FooterSectionData>('/footer')
+      .then((serverData) => {
+        if (serverData && (serverData.brandName || serverData.introText || serverData.email)) {
+          setFooterData(serverData);
+        }
+      })
+      .catch((err) => console.log('Using default footer fallback:', err));
   }, []);
 
-  const handleSave = (updated: FooterSectionData) => {
+  const handleSave = async (updated: FooterSectionData) => {
     setFooterData(updated);
-    localStorage.setItem('portfolio_footer_data', JSON.stringify(updated));
+    try {
+      await apiRequest('/footer', {
+        method: 'PUT',
+        body: JSON.stringify(updated),
+      });
+    } catch (err: any) {
+      alert(err.message || 'Failed to save footer data. Ensure you are logged in!');
+    }
   };
 
   // Smooth scroll handler for Quick Links

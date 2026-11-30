@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { apiRequest } from '../services/api';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Database, Server, Cpu, Layout, Pencil, Code, Brain, Users, Lightbulb, MessageSquare, Crown, Sparkles } from 'lucide-react';
 import { useAdmin } from '../Context/AdminContext';
@@ -247,23 +248,26 @@ const SkillsSection: React.FC = () => {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
   useEffect(() => {
-    const saved = localStorage.getItem('portfolio_skills_data');
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        setSkillsData(parsed);
-        if (parsed.tabs && parsed.tabs.length > 0) {
-          setSelectedTabId(parsed.tabs[0].id);
+    apiRequest<SkillsSectionData>('/skills')
+      .then((serverData) => {
+        if (serverData && serverData.tabs && serverData.tabs.length > 0) {
+          setSkillsData(serverData);
+          setSelectedTabId(serverData.tabs[0].id);
         }
-      } catch (e) {
-        console.error('Failed to parse skills data', e);
-      }
-    }
+      })
+      .catch((err) => console.log('Using default skills fallback:', err));
   }, []);
 
-  const handleSave = (updated: SkillsSectionData) => {
+  const handleSave = async (updated: SkillsSectionData) => {
     setSkillsData(updated);
-    localStorage.setItem('portfolio_skills_data', JSON.stringify(updated));
+    try {
+      await apiRequest('/skills', {
+        method: 'PUT',
+        body: JSON.stringify(updated),
+      });
+    } catch (err: any) {
+      alert(err.message || 'Failed to save skills to database. Ensure you are logged in!');
+    }
   };
 
   // Resolve Tabs List

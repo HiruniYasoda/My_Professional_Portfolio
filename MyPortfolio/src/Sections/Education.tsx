@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { apiRequest } from '../services/api';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Music, Scroll, Pencil, GraduationCap } from 'lucide-react';
 import Volunteering from './Volunteering';
@@ -325,19 +326,29 @@ const HighlightsSection: React.FC = () => {
   });
 
   useEffect(() => {
-    const saved = localStorage.getItem('portfolio_education_data');
-    if (saved) {
-      try {
-        setEduData(JSON.parse(saved));
-      } catch (e) {
-        console.error('Failed to parse education data', e);
-      }
-    }
+    apiRequest<EducationSectionData>('/education')
+      .then((serverData) => {
+        if (
+          serverData &&
+          ((serverData.timeline && serverData.timeline.length > 0) ||
+            (serverData.otherQualifications && serverData.otherQualifications.length > 0))
+        ) {
+          setEduData(serverData);
+        }
+      })
+      .catch((err) => console.log('Using default education fallback:', err));
   }, []);
 
-  const handleSaveEducation = (updated: EducationSectionData) => {
+  const handleSaveEducation = async (updated: EducationSectionData) => {
     setEduData(updated);
-    localStorage.setItem('portfolio_education_data', JSON.stringify(updated));
+    try {
+      await apiRequest('/education', {
+        method: 'PUT',
+        body: JSON.stringify(updated),
+      });
+    } catch (err: any) {
+      alert(err.message || 'Failed to save education to database. Ensure you are logged in!');
+    }
   };
 
   const tabs = ['Education', 'Achievements', 'Volunteering'];

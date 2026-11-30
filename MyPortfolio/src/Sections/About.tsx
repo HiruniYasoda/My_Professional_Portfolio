@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { apiRequest } from '../services/api';
 import { motion, Variants } from 'framer-motion';
 import { Download, Github, Linkedin, Code, Database, BookOpen, Pencil, Globe } from 'lucide-react';
 import { useAdmin } from '../Context/AdminContext';
@@ -44,34 +45,40 @@ const AboutSection: React.FC = () => {
   const [isBoxesModalOpen, setIsBoxesModalOpen] = useState(false);
 
   useEffect(() => {
-    const savedText = localStorage.getItem('portfolio_about_text');
-    const savedBoxes = localStorage.getItem('portfolio_about_boxes');
-
-    if (savedText) {
-      try {
-        setAboutText(JSON.parse(savedText));
-      } catch (e) {
-        console.error('Error loading about text', e);
-      }
-    }
-
-    if (savedBoxes) {
-      try {
-        setAboutBoxes(JSON.parse(savedBoxes));
-      } catch (e) {
-        console.error('Error loading about boxes', e);
-      }
-    }
+    apiRequest<any>('/profile')
+      .then((serverData) => {
+        if (serverData?.aboutText) {
+          setAboutText(serverData.aboutText);
+        }
+        if (serverData?.aboutBoxes) {
+          setAboutBoxes(serverData.aboutBoxes);
+        }
+      })
+      .catch((err) => console.log('Using default about fallback:', err));
   }, []);
 
-  const handleSaveText = (updatedText: AboutTextData) => {
+  const handleSaveText = async (updatedText: AboutTextData) => {
     setAboutText(updatedText);
-    localStorage.setItem('portfolio_about_text', JSON.stringify(updatedText));
+    try {
+      await apiRequest('/profile', {
+        method: 'PUT',
+        body: JSON.stringify({ aboutText: updatedText }),
+      });
+    } catch (err: any) {
+      alert(err.message || 'Failed to save about text. Ensure you are logged in!');
+    }
   };
 
-  const handleSaveBoxes = (updatedBoxes: AboutBoxesData) => {
+  const handleSaveBoxes = async (updatedBoxes: AboutBoxesData) => {
     setAboutBoxes(updatedBoxes);
-    localStorage.setItem('portfolio_about_boxes', JSON.stringify(updatedBoxes));
+    try {
+      await apiRequest('/profile', {
+        method: 'PUT',
+        body: JSON.stringify({ aboutBoxes: updatedBoxes }),
+      });
+    } catch (err: any) {
+      alert(err.message || 'Failed to save about links. Ensure you are logged in!');
+    }
   };
 
   const getFontSizeClass = (size?: string) => {

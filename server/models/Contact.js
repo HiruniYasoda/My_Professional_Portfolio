@@ -13,7 +13,7 @@ const contactSchema = new mongoose.Schema(
             },
         ],
     },
-    { timestamps: true }
+    { timestamps: true, strict: false }
 );
 
 export const Contact = mongoose.model('Contact', contactSchema);
