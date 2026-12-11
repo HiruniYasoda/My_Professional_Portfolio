@@ -60,8 +60,12 @@ import {
   SiFlutter,
   SiDjango,
   SiFastapi,
+  SiJupyter,
+  SiKaggle,
+  SiVisualstudiocode,
 } from 'react-icons/si';
 import { FaJava } from 'react-icons/fa';
+import { GiBookshelf, GiViolin, GiYarn } from 'react-icons/gi';
 import {
   Bot,
   BrainCircuit,
@@ -74,6 +78,7 @@ import {
   Network,
   ShieldCheck,
   Sparkles,
+  Video,
   Workflow,
 } from 'lucide-react';
 
@@ -138,6 +143,12 @@ export const SKILL_ICON_OPTIONS: IconOption[] = [
   { key: 'swagger', label: 'Swagger / API Contracts' },
   { key: 'figma', label: 'Figma' },
   { key: 'photoshop', label: 'Adobe Photoshop' },
+  { key: 'clipchamp', label: 'Clipchamp / Video Editing' },
+  { key: 'violin', label: 'Violin' },
+  { key: 'crochet', label: 'Crochet' },
+  { key: 'books', label: 'Books / Reading' },
+  { key: 'jupyter', label: 'Jupyter / Kaggle' },
+  { key: 'vscode', label: 'VS Code' },
   { key: 'docker', label: 'Docker' },
   { key: 'terraform', label: 'Terraform' },
   { key: 'azure', label: 'Microsoft Azure' },
@@ -273,7 +284,24 @@ export function renderSkillIcon(skillName: string, iconKey?: string, size = 28):
     return <CheckCircle2 size={size} className="text-emerald-400" />;
   }
 
-  // Design, Cloud & Tools
+  // Design, Hobbies, Cloud & Tools
+  if (key.includes('violin') || key.includes('music')) {
+    return <GiViolin size={size} className="text-amber-300" />;
+  }
+  if (key.includes('crochet') || key.includes('yarn') || key.includes('knit')) {
+    return <GiYarn size={size} className="text-pink-400" />;
+  }
+  if (key.includes('book') || key.includes('read')) {
+    return <GiBookshelf size={size} className="text-emerald-300" />;
+  }
+  if (key.includes('clipchamp') || key.includes('video')) {
+    return <Video size={size} className="text-violet-400" />;
+  }
+  if (key.includes('jupyter')) return <SiJupyter size={size} className="text-[#F37626]" />;
+  if (key.includes('kaggle')) return <SiKaggle size={size} className="text-[#20BEFF]" />;
+  if (key.includes('vscode') || key.includes('vs code')) {
+    return <SiVisualstudiocode size={size} className="text-[#007ACC]" />;
+  }
   if (key.includes('figma')) return <SiFigma size={size} className="text-[#F24E1E]" />;
   if (key.includes('photoshop') || key === 'ps') {
     return <SiAdobephotoshop size={size} className="text-[#31A8FF]" />;
