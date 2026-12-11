@@ -28,7 +28,7 @@ const SkillsSection: React.FC = () => {
       .then((serverData) => {
         if (
           serverData &&
-          serverData.schemaVersion === 2 &&
+          serverData.schemaVersion === 3 &&
           Array.isArray(serverData.skills) &&
           serverData.skills.length > 0
         ) {
