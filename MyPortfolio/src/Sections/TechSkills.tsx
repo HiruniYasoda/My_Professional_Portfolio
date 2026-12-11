@@ -28,7 +28,7 @@ const SkillsSection: React.FC = () => {
       .then((serverData) => {
         if (
           serverData &&
-          serverData.schemaVersion === 3 &&
+          serverData.schemaVersion === 4 &&
           Array.isArray(serverData.skills) &&
           serverData.skills.length > 0
         ) {
@@ -61,6 +61,9 @@ const SkillsSection: React.FC = () => {
   const handleSelectRole = (role: SelectedRoleFilter) => {
     setSelectedRole(role);
     setSelectedCategory('All');
+    if (role === 'Hobbies') {
+      setFeaturedOnly(false);
+    }
   };
 
   // Count how many skills apply to each career track
@@ -170,63 +173,65 @@ const SkillsSection: React.FC = () => {
           roleCounts={roleCounts}
         />
 
-        {/* Tier 2: Category Sub-Filter Bar + Featured Only Toggle */}
-        <div className="flex flex-col gap-3 mb-10">
-          {/* Category Pills Row */}
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => setSelectedCategory('All')}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs md:text-sm font-semibold border transition-all duration-200 ${
-                selectedCategory === 'All'
-                  ? 'bg-purple-500/25 text-purple-200 border-purple-400 shadow-[0_0_18px_rgba(168,85,247,0.35)]'
-                  : 'bg-[#13121c]/80 text-slate-300 border-white/10 hover:border-purple-400/40 hover:text-white'
-              }`}
-            >
-              <Layers size={15} />
-              <span>All</span>
-              <span className="text-[11px] opacity-75 font-mono">
-                {roleFilteredSkills.length}
-              </span>
-            </button>
+        {/* Tier 2: Single-Line Category Sub-Filters + Featured Only (hidden for Hobbies) */}
+        {selectedRole !== 'Hobbies' && (
+          <div className="flex flex-col gap-3 mb-10">
+            {/* Category Pills Row: forced onto one clean horizontal line on desktop */}
+            <div className="flex flex-wrap lg:flex-nowrap items-center gap-1.5 overflow-x-auto pb-1">
+              <button
+                type="button"
+                onClick={() => setSelectedCategory('All')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 border transition-all duration-200 ${
+                  selectedCategory === 'All'
+                    ? 'bg-purple-500/25 text-purple-200 border-purple-400 shadow-[0_0_15px_rgba(168,85,247,0.35)]'
+                    : 'bg-[#13121c]/80 text-slate-300 border-white/10 hover:border-purple-400/40 hover:text-white'
+                }`}
+              >
+                <Layers size={13} />
+                <span>All</span>
+                <span className="text-[10px] opacity-75 font-mono">
+                  {roleFilteredSkills.length}
+                </span>
+              </button>
 
-            {selectedRole !== 'All' &&
-              categoryCounts.map(({ name, count }) => {
-                const isActive = selectedCategory === name;
-                return (
-                  <button
-                    key={name}
-                    type="button"
-                    onClick={() => setSelectedCategory(name)}
-                    className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs md:text-sm font-medium border transition-all duration-200 ${
-                      isActive
-                        ? 'bg-purple-500/25 text-purple-200 border-purple-400 shadow-[0_0_18px_rgba(168,85,247,0.35)]'
-                        : 'bg-[#13121c]/80 text-slate-300 border-white/10 hover:border-purple-400/40 hover:text-white'
-                    }`}
-                  >
-                    <span>{name}</span>
-                    <span className="text-[11px] opacity-70 font-mono">{count}</span>
-                  </button>
-                );
-              })}
-          </div>
+              {selectedRole !== 'All' &&
+                categoryCounts.map(({ name, count }) => {
+                  const isActive = selectedCategory === name;
+                  return (
+                    <button
+                      key={name}
+                      type="button"
+                      onClick={() => setSelectedCategory(name)}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-medium whitespace-nowrap shrink-0 border transition-all duration-200 ${
+                        isActive
+                          ? 'bg-purple-500/25 text-purple-200 border-purple-400 shadow-[0_0_15px_rgba(168,85,247,0.35)]'
+                          : 'bg-[#13121c]/80 text-slate-300 border-white/10 hover:border-purple-400/40 hover:text-white'
+                      }`}
+                    >
+                      <span>{name}</span>
+                      <span className="text-[10px] opacity-70 font-mono">{count}</span>
+                    </button>
+                  );
+                })}
+            </div>
 
-          {/* Secondary Filter Row: Featured Only */}
-          <div className="flex items-center">
-            <button
-              type="button"
-              onClick={() => setFeaturedOnly((prev) => !prev)}
-              className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-medium border transition-all duration-200 ${
-                featuredOnly
-                  ? 'bg-amber-500/20 text-amber-300 border-amber-400/50 shadow-[0_0_15px_rgba(245,158,11,0.25)]'
-                  : 'bg-[#13121c]/80 text-slate-400 border-white/10 hover:text-amber-300 hover:border-amber-400/40'
-              }`}
-            >
-              <Star size={13} className={featuredOnly ? 'fill-amber-300' : ''} />
-              <span>Featured Only</span>
-            </button>
+            {/* Secondary Filter Row: Featured Only */}
+            <div className="flex items-center">
+              <button
+                type="button"
+                onClick={() => setFeaturedOnly((prev) => !prev)}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-medium border transition-all duration-200 ${
+                  featuredOnly
+                    ? 'bg-amber-500/20 text-amber-300 border-amber-400/50 shadow-[0_0_15px_rgba(245,158,11,0.25)]'
+                    : 'bg-[#13121c]/80 text-slate-400 border-white/10 hover:text-amber-300 hover:border-amber-400/40'
+                }`}
+              >
+                <Star size={12} className={featuredOnly ? 'fill-amber-300' : ''} />
+                <span>Featured Only</span>
+              </button>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Skills Cards Grid */}
         {filteredSkills.length > 0 ? (
