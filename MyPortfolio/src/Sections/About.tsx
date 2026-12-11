@@ -86,12 +86,12 @@ const AboutSection: React.FC = () => {
       case 'sm':
         return 'text-sm';
       case 'lg':
-        return 'text-lg md:text-xl';
+        return 'text-base md:text-lg';
       case 'xl':
-        return 'text-xl md:text-2xl';
+        return 'text-lg md:text-xl';
       case 'base':
       default:
-        return 'text-base md:text-lg';
+        return 'text-sm md:text-[15px]';
     }
   };
 
@@ -175,50 +175,52 @@ const AboutSection: React.FC = () => {
         transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
       />
 
-      {/* Main Container */}
-      <div className="container mx-auto px-6 max-w-7xl relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-16 items-start mt-10">
+      {/* Main Container: equal-height columns with balanced spacing */}
+      <div className="container mx-auto px-6 max-w-7xl relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 items-stretch mt-6">
         {/* --- LEFT SIDE: TEXT CONTENT & STATS --- */}
         <motion.div
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true }}
-          className="relative lg:pr-12 bg-black/40 p-6 md:p-8 rounded-3xl border border-purple-500/20 backdrop-blur-sm"
+          className="relative h-full flex flex-col justify-between bg-black/40 p-6 md:p-7 rounded-3xl border border-purple-500/20 backdrop-blur-sm"
         >
-          {/* Top Header Row for About Text & Admin Edit Button */}
-          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-8">
-            <motion.h2 variants={itemVariants} className="text-3xl md:text-5xl font-bold text-white leading-tight">
-              {aboutText.heading.includes('Matter') ? (
-                <>
-                  {aboutText.heading.replace('Matter', '').trim()} <span className="text-purple-400 drop-shadow-[0_0_15px_rgba(168,85,247,0.8)]">Matter</span>
-                </>
-              ) : (
-                aboutText.heading
-              )}
-            </motion.h2>
+          <div>
+            {/* Top Header Row for About Text & Admin Edit Button */}
+            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-4">
+              <motion.h2 variants={itemVariants} className="text-3xl md:text-4xl font-bold text-white leading-tight">
+                {aboutText.heading.includes('Matter') ? (
+                  <>
+                    {aboutText.heading.replace('Matter', '').trim()} <span className="text-purple-400 drop-shadow-[0_0_15px_rgba(168,85,247,0.8)]">Matter</span>
+                  </>
+                ) : (
+                  aboutText.heading
+                )}
+              </motion.h2>
 
-            {isAdmin && (
-              <button
-                onClick={() => setIsTextModalOpen(true)}
-                className="self-start sm:self-auto shrink-0 px-3.5 py-1.5 rounded-xl bg-purple-600 border border-purple-400/50 text-white shadow-[0_0_20px_rgba(168,85,247,0.7)] hover:scale-105 hover:bg-purple-500 transition-all flex items-center gap-1.5 text-xs font-bold z-30"
-                title="Edit About Text Content"
-              >
-                <Pencil size={13} />
-                <span>Edit Text</span>
-              </button>
-            )}
+              {isAdmin && (
+                <button
+                  onClick={() => setIsTextModalOpen(true)}
+                  className="self-start sm:self-auto shrink-0 px-3.5 py-1.5 rounded-xl bg-purple-600 border border-purple-400/50 text-white shadow-[0_0_20px_rgba(168,85,247,0.7)] hover:scale-105 hover:bg-purple-500 transition-all flex items-center gap-1.5 text-xs font-bold z-30"
+                  title="Edit About Text Content"
+                >
+                  <Pencil size={13} />
+                  <span>Edit Text</span>
+                </button>
+              )}
+            </div>
+
+            <motion.div variants={itemVariants} className={`space-y-3 text-slate-300 font-light leading-relaxed mb-6 ${getFontSizeClass(aboutText.fontSize)}`}>
+              {activeParagraphs.map((para, idx) => (
+                <motion.p key={idx} whileHover={{ color: '#e2e8f0' }} transition={{ duration: 0.3 }}>
+                  {para}
+                </motion.p>
+              ))}
+            </motion.div>
           </div>
 
-          <motion.div variants={itemVariants} className={`space-y-6 text-slate-300 font-light leading-relaxed mb-10 max-w-xl ${getFontSizeClass(aboutText.fontSize)}`}>
-            {activeParagraphs.map((para, idx) => (
-              <motion.p key={idx} whileHover={{ color: '#e2e8f0' }} transition={{ duration: 0.3 }}>
-                {para}
-              </motion.p>
-            ))}
-          </motion.div>
-
           {/* STATS WITH NEON BEAMS */}
-          <motion.div variants={itemVariants} className="flex flex-wrap items-center gap-8 md:gap-12 border-t border-purple-500/20 pt-8">
+          <motion.div variants={itemVariants} className="flex flex-wrap items-center gap-6 md:gap-10 border-t border-purple-500/20 pt-5">
             {activeStats.map((st, idx) => (
               <React.Fragment key={idx}>
                 {idx > 0 && <div className="w-[2px] h-12 bg-purple-500 shadow-[0_0_15px_#a855f7]" />}
@@ -247,11 +249,11 @@ const AboutSection: React.FC = () => {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true }}
-          className="relative grid grid-cols-1 md:grid-cols-2 gap-4 lg:max-w-[500px] w-full lg:ml-auto bg-black/40 p-4 md:p-6 rounded-3xl border border-purple-500/20 backdrop-blur-sm"
+          className="relative h-full flex flex-col justify-between gap-4 w-full bg-black/40 p-6 md:p-7 rounded-3xl border border-purple-500/20 backdrop-blur-sm"
         >
           {/* Admin Edit Links & CV Pencil Button Header Bar */}
           {isAdmin && (
-            <div className="md:col-span-2 flex justify-end mb-2">
+            <div className="flex justify-end">
               <button
                 onClick={() => setIsBoxesModalOpen(true)}
                 className="px-3.5 py-1.5 rounded-xl bg-purple-600 border border-purple-400/50 text-white shadow-[0_0_20px_rgba(168,85,247,0.7)] hover:scale-105 hover:bg-purple-500 transition-all flex items-center gap-1.5 text-xs font-bold z-30"
@@ -268,7 +270,7 @@ const AboutSection: React.FC = () => {
             variants={itemVariants}
             href={aboutBoxes.cvUrl}
             download="Hiruni_Yasoda_CV.pdf"
-            className="md:col-span-2 bg-white/5 border border-purple-500/20 p-6 rounded-2xl backdrop-blur-md transition-all group cursor-pointer relative overflow-hidden"
+            className="bg-white/5 border border-purple-500/20 p-5 md:p-6 rounded-2xl backdrop-blur-md transition-all group cursor-pointer relative overflow-hidden"
             whileHover={{ scale: 1.02, backgroundColor: 'rgba(168, 85, 247, 0.1)', borderColor: 'rgba(168, 85, 247, 0.5)' }}
             whileTap={{ scale: 0.98 }}
           >
@@ -290,17 +292,18 @@ const AboutSection: React.FC = () => {
             </div>
           </motion.a>
 
-          {/* 2. GITHUB */}
-          <motion.a
-            variants={itemVariants}
-            href={aboutBoxes.githubUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="bg-white/5 border border-purple-500/20 p-6 rounded-2xl backdrop-blur-md transition-all group cursor-pointer"
-            whileHover={{ scale: 1.03, backgroundColor: 'rgba(168, 85, 247, 0.1)', borderColor: 'rgba(168, 85, 247, 0.5)' }}
-            whileTap={{ scale: 0.98 }}
-          >
-            <div className="flex flex-col h-full justify-between">
+          {/* 2 & 3. GITHUB + LINKEDIN (Expands cleanly to match left column height) */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1">
+            {/* 2. GITHUB */}
+            <motion.a
+              variants={itemVariants}
+              href={aboutBoxes.githubUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="bg-white/5 border border-purple-500/20 p-5 md:p-6 rounded-2xl backdrop-blur-md transition-all group cursor-pointer flex flex-col justify-between"
+              whileHover={{ scale: 1.03, backgroundColor: 'rgba(168, 85, 247, 0.1)', borderColor: 'rgba(168, 85, 247, 0.5)' }}
+              whileTap={{ scale: 0.98 }}
+            >
               <motion.div
                 className="p-3 w-fit bg-purple-500/20 rounded-lg text-purple-400 group-hover:bg-purple-500 group-hover:text-white transition-all mb-4 shadow-[0_0_15px_rgba(168,85,247,0.2)]"
                 whileHover={{ rotate: 10, scale: 1.1 }}
@@ -313,20 +316,18 @@ const AboutSection: React.FC = () => {
                   {aboutBoxes.githubSubtitle}
                 </p>
               </div>
-            </div>
-          </motion.a>
+            </motion.a>
 
-          {/* 3. LINKEDIN */}
-          <motion.a
-            variants={itemVariants}
-            href={aboutBoxes.linkedinUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="bg-white/5 border border-purple-500/20 p-6 rounded-2xl backdrop-blur-md transition-all group cursor-pointer"
-            whileHover={{ scale: 1.03, backgroundColor: 'rgba(168, 85, 247, 0.1)', borderColor: 'rgba(168, 85, 247, 0.5)' }}
-            whileTap={{ scale: 0.98 }}
-          >
-            <div className="flex flex-col h-full justify-between">
+            {/* 3. LINKEDIN */}
+            <motion.a
+              variants={itemVariants}
+              href={aboutBoxes.linkedinUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="bg-white/5 border border-purple-500/20 p-5 md:p-6 rounded-2xl backdrop-blur-md transition-all group cursor-pointer flex flex-col justify-between"
+              whileHover={{ scale: 1.03, backgroundColor: 'rgba(168, 85, 247, 0.1)', borderColor: 'rgba(168, 85, 247, 0.5)' }}
+              whileTap={{ scale: 0.98 }}
+            >
               <motion.div
                 className="p-3 w-fit bg-purple-500/20 rounded-lg text-purple-400 group-hover:bg-purple-500 group-hover:text-white transition-all mb-4 shadow-[0_0_15px_rgba(168,85,247,0.2)]"
                 whileHover={{ rotate: -10, scale: 1.1 }}
@@ -339,13 +340,13 @@ const AboutSection: React.FC = () => {
                   {aboutBoxes.linkedinSubtitle}
                 </p>
               </div>
-            </div>
-          </motion.a>
+            </motion.a>
+          </div>
 
           {/* 4. DYNAMIC PLATFORM CARDS BAR (3 per row) */}
           <motion.div
             variants={itemVariants}
-            className="md:col-span-2 bg-white/5 border border-purple-500/20 rounded-2xl backdrop-blur-md grid grid-cols-3 divide-x divide-purple-500/20 overflow-hidden"
+            className="bg-white/5 border border-purple-500/20 rounded-2xl backdrop-blur-md grid grid-cols-3 divide-x divide-purple-500/20 overflow-hidden"
           >
             {activePlatforms.map((plat, idx) => (
               <motion.a
