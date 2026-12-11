@@ -46,6 +46,18 @@ const DEFAULT_TIMELINE: EducationItem[] = [
     subtitle: '2024 - Present',
     points: ['Faculty of Computing', 'Sabaragamuwa University'],
   },
+  {
+    id: 6,
+    title: 'University Grading & GPA',
+    subtitle: '3rd Year Undergraduate (Ongoing)',
+    italic: 'Class Standing : First Class',
+    points: [
+      'Year 1 GPA : 3.80',
+      'Year 2 GPA : 3.79',
+      'Year 3 : Ongoing',
+      'Cumulative GPA : 3.79 / 4.00',
+    ],
+  },
 ];
 
 const DEFAULT_OTHER_QUALIFICATIONS: QualificationItem[] = [
@@ -127,36 +139,47 @@ const SnakeTimeline: React.FC<{ items: EducationItem[] }> = ({ items }) => {
   const numRows = Math.max(1, Math.ceil(numItems / itemsPerRow));
   const TOP_Y = 150;
   const ROW_GAP = 180;
-  const totalHeight = numRows * ROW_GAP + 120;
-
-  // Build dynamic SVG path
-  let pathD = '';
-  for (let r = 0; r < numRows; r++) {
-    const y = TOP_Y + r * ROW_GAP;
-    if (r === 0) {
-      pathD += `M 100 ${y} `;
-    }
-
-    if (r % 2 === 0) {
-      // Even row: Left -> Right
-      pathD += `L 950 ${y} `;
-      if (r < numRows - 1) {
-        const nextY = y + ROW_GAP;
-        pathD += `Q 1050 ${y} 1050 ${y + ROW_GAP / 2} Q 1050 ${nextY} 950 ${nextY} `;
-      }
-    } else {
-      // Odd row: Right -> Left
-      pathD += `L 100 ${y} `;
-      if (r < numRows - 1) {
-        const nextY = y + ROW_GAP;
-        pathD += `Q 0 ${y} 0 ${y + ROW_GAP / 2} Q 0 ${nextY} 100 ${nextY} `;
-      }
-    }
-  }
+  const totalHeight = numRows * ROW_GAP + 210;
 
   const lastRow = numRows - 1;
   const lastY = TOP_Y + lastRow * ROW_GAP;
   const isLastRowEven = lastRow % 2 === 0;
+  const lastCol = (numItems - 1) % itemsPerRow;
+
+  // Map column index in a row (0, 1, 2) to SVG X coordinate matching 10%, 50%, 90%
+  const evenColsX = [105, 525, 945];
+  const oddColsX = [945, 525, 105];
+  const lastDotX = isLastRowEven ? evenColsX[lastCol] : oddColsX[lastCol];
+  const endX = isLastRowEven ? lastDotX + 35 : lastDotX - 35;
+
+  // Build dynamic SVG path stopping cleanly just past the final milestone dot
+  let pathD = '';
+  for (let r = 0; r < numRows; r++) {
+    const y = TOP_Y + r * ROW_GAP;
+    const isLast = r === lastRow;
+
+    if (r === 0) {
+      pathD += `M 105 ${y} `;
+    }
+
+    if (r % 2 === 0) {
+      // Even row: Left -> Right
+      const targetX = isLast ? endX : 945;
+      pathD += `L ${targetX} ${y} `;
+      if (!isLast) {
+        const nextY = y + ROW_GAP;
+        pathD += `Q 1045 ${y} 1045 ${y + ROW_GAP / 2} Q 1045 ${nextY} 945 ${nextY} `;
+      }
+    } else {
+      // Odd row: Right -> Left
+      const targetX = isLast ? endX : 105;
+      pathD += `L ${targetX} ${y} `;
+      if (!isLast) {
+        const nextY = y + ROW_GAP;
+        pathD += `Q 5 ${y} 5 ${y + ROW_GAP / 2} Q 5 ${nextY} 105 ${nextY} `;
+      }
+    }
+  }
 
   return (
     <div className="relative w-full max-w-6xl hidden md:block mt-12 mb-8" style={{ height: `${totalHeight}px` }}>
@@ -189,10 +212,10 @@ const SnakeTimeline: React.FC<{ items: EducationItem[] }> = ({ items }) => {
           transition={{ duration: 2.5, ease: 'easeInOut' }}
         />
 
-        {/* Arrowhead at end */}
+        {/* Arrowhead anchored right at the end of the path */}
         {isLastRowEven ? (
           <motion.path
-            d={`M 930 ${lastY - 15} L 960 ${lastY} L 930 ${lastY + 15}`}
+            d={`M ${endX - 18} ${lastY - 12} L ${endX + 4} ${lastY} L ${endX - 18} ${lastY + 12}`}
             fill="none"
             stroke="#d946ef"
             strokeWidth="6"
@@ -205,7 +228,7 @@ const SnakeTimeline: React.FC<{ items: EducationItem[] }> = ({ items }) => {
           />
         ) : (
           <motion.path
-            d={`M 120 ${lastY - 15} L 90 ${lastY} L 120 ${lastY + 15}`}
+            d={`M ${endX + 18} ${lastY - 12} L ${endX - 4} ${lastY} L ${endX + 18} ${lastY + 12}`}
             fill="none"
             stroke="#d946ef"
             strokeWidth="6"
