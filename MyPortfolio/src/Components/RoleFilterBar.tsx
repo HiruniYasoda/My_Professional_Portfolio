@@ -66,8 +66,8 @@ export const RoleFilterBar: React.FC<RoleFilterBarProps> = ({
         </span>
       </div>
 
-      {/* Horizontal Role Tabs (Single Line on Desktop, Clean Wrap on Mobile — No Scrollbars) */}
-      <div className="flex flex-wrap lg:flex-nowrap items-center gap-1.5 pb-4">
+      {/* Horizontal Role Tabs (Justified across full container width on Desktop, Centered wrap on Mobile) */}
+      <div className="flex flex-wrap lg:flex-nowrap items-center justify-center lg:justify-between gap-2 pb-4">
         {tabs.map((tab) => {
           const isActive = selectedRole === tab.id;
           return (
@@ -108,7 +108,7 @@ export const RoleFilterBar: React.FC<RoleFilterBarProps> = ({
       </div>
 
       {/* Horizontal Glowing Divider Line separating Career Roles from Category Sub-Filters */}
-      <div className="h-px w-full bg-gradient-to-r from-purple-500/40 via-purple-400/30 to-transparent" />
+      <div className="h-px w-full bg-gradient-to-r from-purple-500/40 via-purple-400/45 to-purple-500/40" />
     </div>
   );
 };
