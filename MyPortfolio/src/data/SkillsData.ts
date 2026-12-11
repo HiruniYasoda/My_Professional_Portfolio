@@ -2,6 +2,7 @@ import { SkillsSectionData } from '../types/skills';
 
 // Multi-role skills dataset cleanly separated so each career role shows only its relevant stack
 export const DEFAULT_SKILLS_DATA: SkillsSectionData = {
+  schemaVersion: 2,
   headerTitle: 'My Skills',
   headerSubtitle:
     'Select a career track or personal focus below to explore tailored technologies, methodologies, tools, and creative passions.',

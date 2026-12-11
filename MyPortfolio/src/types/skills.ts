@@ -70,6 +70,7 @@ export interface SkillItem {
 
 // Represents the entire Skills section payload saved in MongoDB
 export interface SkillsSectionData {
+  schemaVersion?: number;
   headerTitle: string;
   headerSubtitle: string;
   skills: SkillItem[];
