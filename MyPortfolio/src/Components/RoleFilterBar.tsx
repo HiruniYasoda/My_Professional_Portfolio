@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { BarChart3, Bot, Briefcase, Code2, Kanban, Palette, ShieldCheck } from 'lucide-react';
+import { BarChart3, Bot, Briefcase, Code2, Heart, Kanban, ShieldCheck } from 'lucide-react';
 import { CAREER_ROLES, CareerRole } from '../types/skills';
 
 export type SelectedRoleFilter = 'All' | CareerRole;
@@ -26,12 +26,12 @@ function getRoleIcon(role: SelectedRoleFilter): React.ReactNode {
     case 'Business Analyst':
       return <BarChart3 size={15} />;
     case 'QA Engineer':
-      return <ShieldCheck size={15} />;
-    case 'Hobbies & Design':
-      return <Palette size={15} />;
+      return <ShieldCheck size={14} />;
+    case 'Hobbies':
+      return <Heart size={14} />;
     case 'All':
     default:
-      return <Briefcase size={15} />;
+      return <Briefcase size={14} />;
   }
 }
 
@@ -66,8 +66,8 @@ export const RoleFilterBar: React.FC<RoleFilterBarProps> = ({
         </span>
       </div>
 
-      {/* Horizontal Role Tabs */}
-      <div className="flex flex-wrap items-center gap-2 pb-4">
+      {/* Horizontal Role Tabs (Single Line on Desktop, Clean Scroll on Mobile) */}
+      <div className="flex flex-wrap lg:flex-nowrap items-center gap-1.5 pb-4 overflow-x-auto">
         {tabs.map((tab) => {
           const isActive = selectedRole === tab.id;
           return (
@@ -75,7 +75,7 @@ export const RoleFilterBar: React.FC<RoleFilterBarProps> = ({
               key={tab.id}
               type="button"
               onClick={() => onSelectRole(tab.id)}
-              className={`relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 ${
+              className={`relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 transition-all duration-200 ${
                 isActive
                   ? 'text-white bg-purple-600/25 border border-purple-400/70 shadow-[0_0_20px_rgba(168,85,247,0.3)]'
                   : 'text-slate-400 bg-white/[0.03] border border-white/10 hover:text-white hover:border-purple-400/40'
