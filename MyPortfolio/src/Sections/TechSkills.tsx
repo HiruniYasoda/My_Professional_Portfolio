@@ -4,9 +4,10 @@ import { Layers, Pencil, Star } from 'lucide-react';
 import { apiRequest } from '../services/api';
 import { useAdmin } from '../Context/AdminContext';
 import { SkillCard } from '../Components/SkillCard';
+import { RoleFilterBar, SelectedRoleFilter } from '../Components/RoleFilterBar';
 import { SkillsEditModal } from '../Components/Admin/SkillsEditModal';
 import { DEFAULT_SKILLS_DATA } from '../data/SkillsData';
-import { SkillItem, SkillsSectionData } from '../types/skills';
+import { CAREER_ROLES, CareerRole, SkillItem, SkillsSectionData } from '../types/skills';
 
 /**
  * Technical Skills section displaying all skills in a filterable grid of SkillCards
@@ -15,6 +16,7 @@ import { SkillItem, SkillsSectionData } from '../types/skills';
 const SkillsSection: React.FC = () => {
   const { isAdmin } = useAdmin();
   const [skillsData, setSkillsData] = useState<SkillsSectionData>(DEFAULT_SKILLS_DATA);
+  const [selectedRole, setSelectedRole] = useState<SelectedRoleFilter>('All');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [featuredOnly, setFeaturedOnly] = useState<boolean>(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState<boolean>(false);
@@ -24,7 +26,12 @@ const SkillsSection: React.FC = () => {
   useEffect(() => {
     apiRequest<SkillsSectionData>('/skills')
       .then((serverData) => {
-        if (serverData && Array.isArray(serverData.skills) && serverData.skills.length > 0) {
+        if (
+          serverData &&
+          Array.isArray(serverData.skills) &&
+          serverData.skills.length > 0 &&
+          serverData.skills.some((s) => Array.isArray(s.roles) && s.roles.length > 0)
+        ) {
           setSkillsData(serverData);
         }
       })
@@ -50,24 +57,45 @@ const SkillsSection: React.FC = () => {
     setIsEditModalOpen(true);
   };
 
-  // Derive category tabs and item counts dynamically from the active skills list
+  // Switches the active career role and resets sub-category filter to 'All'
+  const handleSelectRole = (role: SelectedRoleFilter) => {
+    setSelectedRole(role);
+    setSelectedCategory('All');
+  };
+
+  // Count how many skills apply to each career track
+  const roleCounts = useMemo(() => {
+    const counts = {} as Record<CareerRole, number>;
+    for (const role of CAREER_ROLES) {
+      counts[role] = skillsData.skills.filter((s) => (s.roles || []).includes(role)).length;
+    }
+    return counts;
+  }, [skillsData.skills]);
+
+  // First filter layer: skills matching the chosen Career Role
+  const roleFilteredSkills = useMemo(() => {
+    if (selectedRole === 'All') return skillsData.skills;
+    return skillsData.skills.filter((skill) => (skill.roles || []).includes(selectedRole));
+  }, [skillsData.skills, selectedRole]);
+
+  // Second filter layer: derive category tabs and counts from the active role's skills
   const categoryCounts = useMemo(() => {
     const counts = new Map<string, number>();
-    for (const skill of skillsData.skills) {
+    for (const skill of roleFilteredSkills) {
       counts.set(skill.category, (counts.get(skill.category) || 0) + 1);
     }
     return Array.from(counts.entries()).map(([name, count]) => ({ name, count }));
-  }, [skillsData.skills]);
+  }, [roleFilteredSkills]);
 
-  // Apply active category filter and Featured-only toggle
+  // Final filtered list combining Role, Category, and Featured-only toggle
   const filteredSkills = useMemo(() => {
-    return skillsData.skills.filter((skill) => {
+    return roleFilteredSkills.filter((skill) => {
       const matchesCategory =
         selectedCategory === 'All' || skill.category === selectedCategory;
       const matchesFeatured = !featuredOnly || Boolean(skill.featured);
       return matchesCategory && matchesFeatured;
     });
-  }, [skillsData.skills, selectedCategory, featuredOnly]);
+  }, [roleFilteredSkills, selectedCategory, featuredOnly]);
 
   return (
     <section id="skills" className="relative min-h-screen w-full bg-black overflow-hidden py-24">
@@ -134,7 +162,15 @@ const SkillsSection: React.FC = () => {
           </p>
         </div>
 
-        {/* Category Filter Bar + Featured Only Toggle */}
+        {/* Tier 1: Major Career Role Switcher with Horizontal Divider */}
+        <RoleFilterBar
+          selectedRole={selectedRole}
+          onSelectRole={handleSelectRole}
+          totalCount={skillsData.skills.length}
+          roleCounts={roleCounts}
+        />
+
+        {/* Tier 2: Category Sub-Filter Bar + Featured Only Toggle */}
         <div className="flex flex-col gap-3 mb-10">
           {/* Category Pills Row */}
           <div className="flex flex-wrap items-center gap-2.5">
@@ -150,7 +186,7 @@ const SkillsSection: React.FC = () => {
               <Layers size={15} />
               <span>All</span>
               <span className="text-[11px] opacity-75 font-mono">
-                {skillsData.skills.length}
+                {roleFilteredSkills.length}
               </span>
             </button>
 
@@ -217,6 +253,7 @@ const SkillsSection: React.FC = () => {
             <button
               type="button"
               onClick={() => {
+                setSelectedRole('All');
                 setSelectedCategory('All');
                 setFeaturedOnly(false);
               }}
