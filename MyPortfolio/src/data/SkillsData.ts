@@ -1,14 +1,15 @@
 import { SkillsSectionData } from '../types/skills';
 
-// Multi-role skills dataset cleanly separated so each career role shows only its relevant stack
+// Multi-role skills dataset where shared categories (e.g. Programming Languages, Tools)
+// display strictly role-appropriate skills depending on the selected Career Role
 export const DEFAULT_SKILLS_DATA: SkillsSectionData = {
-  schemaVersion: 2,
+  schemaVersion: 3,
   headerTitle: 'My Skills',
   headerSubtitle:
     'Select a career track or personal focus below to explore tailored technologies, methodologies, tools, and creative passions.',
   skills: [
     // =========================================================================
-    // 1. FULL-STACK & SWE (Developer / Software Engineer)
+    // 1. FULL-STACK & SWE (Frontend, Backend, Database, Programming Languages, DevOps & Cloud, Tools)
     // =========================================================================
     {
       id: 'swe-react',
@@ -222,8 +223,28 @@ export const DEFAULT_SKILLS_DATA: SkillsSectionData = {
     },
 
     // =========================================================================
-    // 2. AI & ML ENGINEER (AI Frameworks, Technologies, Languages & Tools)
+    // 2. AI & ML ENGINEER (Programming Languages -> Python & R only, AI Frameworks, ML, Tools)
     // =========================================================================
+    {
+      id: 'ai-python',
+      name: 'Python',
+      category: 'Programming Languages',
+      level: 'Proficient',
+      description: 'Core language for ML pipelines, NLP preprocessing, and AI backend tooling.',
+      featured: true,
+      iconKey: 'python',
+      roles: ['AI & ML Engineer'],
+    },
+    {
+      id: 'ai-r',
+      name: 'R Language',
+      category: 'Programming Languages',
+      level: 'Familiar',
+      description: 'Statistical modeling, exploratory data analysis, and academic research.',
+      featured: false,
+      iconKey: 'r',
+      roles: ['AI & ML Engineer'],
+    },
     {
       id: 'ai-rag',
       name: 'RAG & LLM Orchestration',
@@ -305,29 +326,9 @@ export const DEFAULT_SKILLS_DATA: SkillsSectionData = {
       roles: ['AI & ML Engineer'],
     },
     {
-      id: 'ai-python',
-      name: 'Python',
-      category: 'AI Languages',
-      level: 'Proficient',
-      description: 'Core language for ML pipelines, NLP preprocessing, and AI backend tooling.',
-      featured: true,
-      iconKey: 'python',
-      roles: ['AI & ML Engineer'],
-    },
-    {
-      id: 'ai-r',
-      name: 'R Language',
-      category: 'AI Languages',
-      level: 'Familiar',
-      description: 'Statistical modeling, exploratory data analysis, and academic research.',
-      featured: false,
-      iconKey: 'r',
-      roles: ['AI & ML Engineer'],
-    },
-    {
       id: 'ai-jupyter',
       name: 'Jupyter, Kaggle & O*NET',
-      category: 'AI & MLOps Tools',
+      category: 'Tools',
       level: 'Proficient',
       description: 'Interactive experimentation, dataset integration, and reproducible notebooks.',
       featured: false,
@@ -337,7 +338,7 @@ export const DEFAULT_SKILLS_DATA: SkillsSectionData = {
     {
       id: 'ai-terraform',
       name: 'Docker & Terraform',
-      category: 'AI & MLOps Tools',
+      category: 'Tools',
       level: 'Intermediate',
       description: 'Containerized ML services and automated cloud infrastructure provisioning.',
       featured: false,
@@ -346,12 +347,12 @@ export const DEFAULT_SKILLS_DATA: SkillsSectionData = {
     },
 
     // =========================================================================
-    // 3. PROJECT MANAGER
+    // 3. PROJECT MANAGER (Methodologies, Tools, Governance & Reporting)
     // =========================================================================
     {
       id: 'pm-agile',
       name: 'Agile, Scrum & Kanban',
-      category: 'PM Methodologies',
+      category: 'Methodologies',
       level: 'Advanced',
       description: 'Leading cross-functional teams through sprint cycles, standups, and delivery.',
       featured: true,
@@ -361,7 +362,7 @@ export const DEFAULT_SKILLS_DATA: SkillsSectionData = {
     {
       id: 'pm-sprint',
       name: 'Sprint Planning & Backlog Prioritization',
-      category: 'PM Methodologies',
+      category: 'Methodologies',
       level: 'Proficient',
       description: 'Defining milestones, task allocation, and iterative feature prioritization.',
       featured: true,
@@ -371,7 +372,7 @@ export const DEFAULT_SKILLS_DATA: SkillsSectionData = {
     {
       id: 'pm-risk',
       name: 'Scope, Risk & Change Control',
-      category: 'PM Methodologies',
+      category: 'Methodologies',
       level: 'Proficient',
       description: 'Resolving scope conflicts, assessing hardware/operational risks, and timeline control.',
       featured: false,
@@ -381,7 +382,7 @@ export const DEFAULT_SKILLS_DATA: SkillsSectionData = {
     {
       id: 'pm-stakeholder',
       name: 'Stakeholder & UAT Coordination',
-      category: 'PM Methodologies',
+      category: 'Methodologies',
       level: 'Proficient',
       description: 'Facilitating client review syncs and aligning technical teams with expectations.',
       featured: false,
@@ -391,7 +392,7 @@ export const DEFAULT_SKILLS_DATA: SkillsSectionData = {
     {
       id: 'pm-jira',
       name: 'Jira & Confluence',
-      category: 'PM & Collaboration Tools',
+      category: 'Tools',
       level: 'Proficient',
       description: 'Managing sprint boards, epic tracking, defect triage, and team documentation.',
       featured: true,
@@ -401,7 +402,7 @@ export const DEFAULT_SKILLS_DATA: SkillsSectionData = {
     {
       id: 'pm-ado',
       name: 'Azure DevOps & GitHub Projects',
-      category: 'PM & Collaboration Tools',
+      category: 'Tools',
       level: 'Proficient',
       description: 'Tracking Kanban workflows, milestone dependencies, and release readiness.',
       featured: false,
@@ -411,7 +412,7 @@ export const DEFAULT_SKILLS_DATA: SkillsSectionData = {
     {
       id: 'pm-trello-notion',
       name: 'Trello & Notion',
-      category: 'PM & Collaboration Tools',
+      category: 'Tools',
       level: 'Proficient',
       description: 'Roadmapping, sprint notes, and lightweight collaborative project tracking.',
       featured: false,
@@ -440,12 +441,12 @@ export const DEFAULT_SKILLS_DATA: SkillsSectionData = {
     },
 
     // =========================================================================
-    // 4. BUSINESS ANALYST
+    // 4. BUSINESS ANALYST (Methodologies, BI & Data Analytics, Tools)
     // =========================================================================
     {
       id: 'ba-requirements',
       name: 'Requirements Elicitation & Specs',
-      category: 'Analysis & Modeling',
+      category: 'Methodologies',
       level: 'Advanced',
       description: 'Conducting stakeholder syncs and authoring clear functional specifications.',
       featured: true,
@@ -455,7 +456,7 @@ export const DEFAULT_SKILLS_DATA: SkillsSectionData = {
     {
       id: 'ba-bpm',
       name: 'Business Process Modeling (BPM)',
-      category: 'Analysis & Modeling',
+      category: 'Methodologies',
       level: 'Proficient',
       description: 'Analyzing operational bottlenecks and designing optimized process workflows.',
       featured: true,
@@ -465,7 +466,7 @@ export const DEFAULT_SKILLS_DATA: SkillsSectionData = {
     {
       id: 'ba-uml',
       name: 'UML & User Journey Mapping',
-      category: 'Analysis & Modeling',
+      category: 'Methodologies',
       level: 'Proficient',
       description: 'Mapping end-to-end user journeys, use cases, and system interaction flows.',
       featured: false,
@@ -475,7 +476,7 @@ export const DEFAULT_SKILLS_DATA: SkillsSectionData = {
     {
       id: 'ba-sad',
       name: 'System Analysis & Design (SAD / OOAD)',
-      category: 'Analysis & Modeling',
+      category: 'Methodologies',
       level: 'Proficient',
       description: 'Feasibility studies, enterprise architecture mapping, and solution design.',
       featured: false,
@@ -515,7 +516,7 @@ export const DEFAULT_SKILLS_DATA: SkillsSectionData = {
     {
       id: 'ba-drawio',
       name: 'Draw.io & MS Visio',
-      category: 'BA & Diagramming Tools',
+      category: 'Tools',
       level: 'Proficient',
       description: 'Enterprise architecture diagrams, flowcharts, and operational process maps.',
       featured: false,
@@ -525,7 +526,7 @@ export const DEFAULT_SKILLS_DATA: SkillsSectionData = {
     {
       id: 'ba-camunda',
       name: 'Lucidchart & Camunda',
-      category: 'BA & Diagramming Tools',
+      category: 'Tools',
       level: 'Intermediate',
       description: 'BPMN 2.0 workflow orchestration and collaborative process diagramming.',
       featured: false,
@@ -535,7 +536,7 @@ export const DEFAULT_SKILLS_DATA: SkillsSectionData = {
     {
       id: 'ba-sql',
       name: 'SQL & Star Schema Modeling',
-      category: 'BA & Diagramming Tools',
+      category: 'Tools',
       level: 'Proficient',
       description: 'Querying MySQL & PostgreSQL datasets to validate business logic and KPIs.',
       featured: false,
@@ -544,12 +545,12 @@ export const DEFAULT_SKILLS_DATA: SkillsSectionData = {
     },
 
     // =========================================================================
-    // 5. QA ENGINEER
+    // 5. QA ENGINEER (Methodologies, Programming & Validation, Tools)
     // =========================================================================
     {
       id: 'qa-functional',
       name: 'Manual, Functional & Regression Testing',
-      category: 'QA Methodologies',
+      category: 'Methodologies',
       level: 'Proficient',
       description: 'Validating cross-browser UI responsiveness, workflows, and integration stability.',
       featured: true,
@@ -559,7 +560,7 @@ export const DEFAULT_SKILLS_DATA: SkillsSectionData = {
     {
       id: 'qa-uat',
       name: 'User Acceptance Testing (UAT) & SQA',
-      category: 'QA Methodologies',
+      category: 'Methodologies',
       level: 'Proficient',
       description: 'Coordinating stakeholder UAT reviews and verifying Software Quality Assurance.',
       featured: true,
@@ -569,7 +570,7 @@ export const DEFAULT_SKILLS_DATA: SkillsSectionData = {
     {
       id: 'qa-stlc',
       name: 'Test Case Design & SDLC / STLC',
-      category: 'QA Methodologies',
+      category: 'Methodologies',
       level: 'Proficient',
       description: 'Authoring structured test scenarios, smoke tests, and edge-case validation plans.',
       featured: false,
@@ -579,7 +580,7 @@ export const DEFAULT_SKILLS_DATA: SkillsSectionData = {
     {
       id: 'qa-defect',
       name: 'Bug Reporting & Defect Lifecycle',
-      category: 'QA Methodologies',
+      category: 'Methodologies',
       level: 'Proficient',
       description: 'Reproducing issues, documenting clear defect reports, and verifying fixes.',
       featured: false,
@@ -587,19 +588,9 @@ export const DEFAULT_SKILLS_DATA: SkillsSectionData = {
       roles: ['QA Engineer'],
     },
     {
-      id: 'qa-postman',
-      name: 'Postman & REST API Testing',
-      category: 'Testing & Validation Tools',
-      level: 'Proficient',
-      description: 'Verifying CRUD endpoints, RBAC boundaries, status codes, and API contracts.',
-      featured: true,
-      iconKey: 'postman',
-      roles: ['QA Engineer'],
-    },
-    {
       id: 'qa-junit',
-      name: 'JUnit & OOP Unit Testing',
-      category: 'Testing & Validation Tools',
+      name: 'Java (OOP) & JUnit Testing',
+      category: 'Programming & Validation',
       level: 'Intermediate',
       description: 'Writing Java/Spring Boot unit tests to validate modular microservice logic.',
       featured: false,
@@ -609,7 +600,7 @@ export const DEFAULT_SKILLS_DATA: SkillsSectionData = {
     {
       id: 'qa-sql',
       name: 'SQL Query & Schema Validation',
-      category: 'Testing & Validation Tools',
+      category: 'Programming & Validation',
       level: 'Proficient',
       description: 'Verifying transactional data consistency and relational schema constraints.',
       featured: false,
@@ -617,9 +608,19 @@ export const DEFAULT_SKILLS_DATA: SkillsSectionData = {
       roles: ['QA Engineer'],
     },
     {
+      id: 'qa-postman',
+      name: 'Postman & REST API Testing',
+      category: 'Tools',
+      level: 'Proficient',
+      description: 'Verifying CRUD endpoints, RBAC boundaries, status codes, and API contracts.',
+      featured: true,
+      iconKey: 'postman',
+      roles: ['QA Engineer'],
+    },
+    {
       id: 'qa-jira',
       name: 'Jira Defect Triage',
-      category: 'Bug Tracking & QA Boards',
+      category: 'Tools',
       level: 'Proficient',
       description: 'Prioritizing defects and tracking resolution velocity across Agile sprints.',
       featured: false,
@@ -629,7 +630,7 @@ export const DEFAULT_SKILLS_DATA: SkillsSectionData = {
     {
       id: 'qa-ado',
       name: 'Azure DevOps & GitHub Projects',
-      category: 'Bug Tracking & QA Boards',
+      category: 'Tools',
       level: 'Intermediate',
       description: 'Managing QA Kanban boards across web portals, mobile apps, and hardware tests.',
       featured: false,
@@ -638,7 +639,7 @@ export const DEFAULT_SKILLS_DATA: SkillsSectionData = {
     },
 
     // =========================================================================
-    // 6. HOBBIES & DESIGN
+    // 6. HOBBIES & DESIGN (Design, Hobbies)
     // =========================================================================
     {
       id: 'hd-figma',
