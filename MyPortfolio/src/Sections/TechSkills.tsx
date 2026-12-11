@@ -22,6 +22,13 @@ const SkillsSection: React.FC = () => {
   const [isEditModalOpen, setIsEditModalOpen] = useState<boolean>(false);
   const [focusedSkillId, setFocusedSkillId] = useState<string | null>(null);
 
+  // Sync state if DEFAULT_SKILLS_DATA schemaVersion bumps during local HMR
+  useEffect(() => {
+    if (skillsData.schemaVersion !== DEFAULT_SKILLS_DATA.schemaVersion) {
+      setSkillsData(DEFAULT_SKILLS_DATA);
+    }
+  }, [skillsData.schemaVersion]);
+
   // Load saved skills from MongoDB on mount, keeping defaults as seamless fallback
   useEffect(() => {
     apiRequest<SkillsSectionData>('/skills')
@@ -176,18 +183,18 @@ const SkillsSection: React.FC = () => {
         {/* Tier 2: Single-Line Category Sub-Filters + Featured Only (hidden for Hobbies) */}
         {selectedRole !== 'Hobbies' && (
           <div className="flex flex-col gap-3 mb-10">
-            {/* Category Pills Row: forced onto one clean horizontal line on desktop */}
-            <div className="flex flex-wrap lg:flex-nowrap items-center gap-1.5 overflow-x-auto pb-1">
+            {/* Category Pills Row: single clean horizontal line on desktop, zero scrollbars */}
+            <div className="flex flex-wrap lg:flex-nowrap items-center gap-1.5 pb-1">
               <button
                 type="button"
                 onClick={() => setSelectedCategory('All')}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 border transition-all duration-200 ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap shrink-0 border transition-all duration-200 ${
                   selectedCategory === 'All'
                     ? 'bg-purple-500/25 text-purple-200 border-purple-400 shadow-[0_0_15px_rgba(168,85,247,0.35)]'
                     : 'bg-[#13121c]/80 text-slate-300 border-white/10 hover:border-purple-400/40 hover:text-white'
                 }`}
               >
-                <Layers size={13} />
+                <Layers size={12} />
                 <span>All</span>
                 <span className="text-[10px] opacity-75 font-mono">
                   {roleFilteredSkills.length}
@@ -202,7 +209,7 @@ const SkillsSection: React.FC = () => {
                       key={name}
                       type="button"
                       onClick={() => setSelectedCategory(name)}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-medium whitespace-nowrap shrink-0 border transition-all duration-200 ${
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap shrink-0 border transition-all duration-200 ${
                         isActive
                           ? 'bg-purple-500/25 text-purple-200 border-purple-400 shadow-[0_0_15px_rgba(168,85,247,0.35)]'
                           : 'bg-[#13121c]/80 text-slate-300 border-white/10 hover:border-purple-400/40 hover:text-white'
