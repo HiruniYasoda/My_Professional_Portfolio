@@ -65,7 +65,7 @@ import {
   SiVisualstudiocode,
 } from 'react-icons/si';
 import { FaJava } from 'react-icons/fa';
-import { GiBookshelf, GiViolin, GiYarn } from 'react-icons/gi';
+import { GiOpenBook, GiQuillInk, GiViolin, GiYarn } from 'react-icons/gi';
 import {
   Bot,
   BrainCircuit,
@@ -145,8 +145,9 @@ export const SKILL_ICON_OPTIONS: IconOption[] = [
   { key: 'photoshop', label: 'Adobe Photoshop' },
   { key: 'clipchamp', label: 'Clipchamp / Video Editing' },
   { key: 'violin', label: 'Violin' },
+  { key: 'poetry', label: 'Poetry / Writing' },
+  { key: 'reading', label: 'Reading / Books' },
   { key: 'crochet', label: 'Crochet' },
-  { key: 'books', label: 'Books / Reading' },
   { key: 'jupyter', label: 'Jupyter / Kaggle' },
   { key: 'vscode', label: 'VS Code' },
   { key: 'docker', label: 'Docker' },
@@ -286,13 +287,44 @@ export function renderSkillIcon(skillName: string, iconKey?: string, size = 28):
 
   // Design, Hobbies, Cloud & Tools
   if (key.includes('violin') || key.includes('music')) {
-    return <GiViolin size={size} className="text-amber-300" />;
+    return (
+      <div
+        className="flex items-center justify-center rounded-lg bg-gradient-to-br from-amber-500/25 via-orange-500/20 to-yellow-500/10 border border-amber-400/40 text-amber-300 shadow-[0_0_12px_rgba(245,158,11,0.25)]"
+        style={{ width: size + 6, height: size + 6 }}
+      >
+        <GiViolin size={Math.round(size * 0.85)} />
+      </div>
+    );
+  }
+  if (key.includes('poet') || key.includes('quill') || key.includes('writ')) {
+    return (
+      <div
+        className="flex items-center justify-center rounded-lg bg-gradient-to-br from-violet-500/25 via-purple-500/20 to-indigo-500/10 border border-violet-400/40 text-violet-300 shadow-[0_0_12px_rgba(139,92,246,0.25)]"
+        style={{ width: size + 6, height: size + 6 }}
+      >
+        <GiQuillInk size={Math.round(size * 0.85)} />
+      </div>
+    );
+  }
+  if (key.includes('read') || key.includes('book')) {
+    return (
+      <div
+        className="flex items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500/25 via-teal-500/20 to-cyan-500/10 border border-emerald-400/40 text-emerald-300 shadow-[0_0_12px_rgba(16,185,129,0.25)]"
+        style={{ width: size + 6, height: size + 6 }}
+      >
+        <GiOpenBook size={Math.round(size * 0.85)} />
+      </div>
+    );
   }
   if (key.includes('crochet') || key.includes('yarn') || key.includes('knit')) {
-    return <GiYarn size={size} className="text-pink-400" />;
-  }
-  if (key.includes('book') || key.includes('read')) {
-    return <GiBookshelf size={size} className="text-emerald-300" />;
+    return (
+      <div
+        className="flex items-center justify-center rounded-lg bg-gradient-to-br from-pink-500/25 via-rose-500/20 to-fuchsia-500/10 border border-pink-400/40 text-pink-300 shadow-[0_0_12px_rgba(236,72,153,0.25)]"
+        style={{ width: size + 6, height: size + 6 }}
+      >
+        <GiYarn size={Math.round(size * 0.85)} />
+      </div>
+    );
   }
   if (key.includes('clipchamp') || key.includes('video')) {
     return <Video size={size} className="text-violet-400" />;
