@@ -1,290 +1,125 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Save, Sparkles, Plus, Trash2, Sliders, Layers, Percent, Eye } from 'lucide-react';
+import { X, Save, Sparkles, Plus, Trash2, Star, Layers } from 'lucide-react';
+import {
+  ProficiencyLevel,
+  SKILL_CATEGORIES,
+  SkillItem,
+  SkillsSectionData,
+} from '../../types/skills';
+import { renderSkillIcon, SKILL_ICON_OPTIONS } from '../../utils/skillIcons';
 
-export interface SkillItem {
-  id: string;
-  name: string;
-  level: number;
-}
-
-export interface SkillCategoryData {
-  id: string;
-  title: string;
-  skills: SkillItem[];
-}
-
-export interface SkillTabGroup {
-  id: string;
-  tabName: string;
-  description: string;
-  displayStyle?: 'bar' | 'circular';
-  categories: SkillCategoryData[];
-}
-
-export interface SkillsSectionData {
-  headerTitle: string;
-  headerSubtitle: string;
-  tabs?: SkillTabGroup[];
-  // Legacy fields for backward compatibility
-  toggleCategories?: string[];
-  technicalDescription?: string;
-  technicalCategories?: SkillCategoryData[];
-  softDescription?: string;
-  softSkills?: { id: string; label: string; level: number }[];
-}
+export type { SkillItem, SkillsSectionData, ProficiencyLevel };
 
 interface SkillsEditModalProps {
   isOpen: boolean;
   onClose: () => void;
   initialData: SkillsSectionData;
   onSave: (updatedData: SkillsSectionData) => void;
+  initialFocusSkillId?: string | null;
 }
 
+const PROFICIENCY_LEVELS: ProficiencyLevel[] = [
+  'Familiar',
+  'Intermediate',
+  'Proficient',
+  'Advanced',
+];
+
+/**
+ * Admin modal for managing the Skills section header and individual skill cards
+ * (category, proficiency tier, featured badge, icon, and description).
+ */
 export const SkillsEditModal: React.FC<SkillsEditModalProps> = ({
   isOpen,
   onClose,
   initialData,
   onSave,
+  initialFocusSkillId = null,
 }) => {
-  // Convert legacy format to unified tabs if needed
-  const getInitialTabs = (): SkillTabGroup[] => {
-    if (initialData.tabs && initialData.tabs.length > 0) {
-      return initialData.tabs;
-    }
-
-    const legacyTabs: SkillTabGroup[] = [];
-
-    // Technical Tab
-    legacyTabs.push({
-      id: 'tab-tech',
-      tabName: 'Technical',
-      description:
-        initialData.technicalDescription ||
-        'Expertise in modern web technologies, from frontend interfaces to robust backend architecture and data management.',
-      displayStyle: 'bar',
-      categories: initialData.technicalCategories || [
-        {
-          id: 'cat-1',
-          title: 'Frontend',
-          skills: [
-            { id: 'sk-1', name: 'React / Next.js', level: 90 },
-            { id: 'sk-2', name: 'TypeScript', level: 85 },
-          ],
-        },
-      ],
-    });
-
-    // Soft Skills Tab
-    const softSkillsAsCategories: SkillCategoryData[] = [
-      {
-        id: 'cat-soft',
-        title: 'Interpersonal & Leadership',
-        skills: (initialData.softSkills || []).map((s) => ({
-          id: s.id,
-          name: s.label,
-          level: s.level,
-        })),
-      },
-    ];
-
-    legacyTabs.push({
-      id: 'tab-soft',
-      tabName: 'Soft Skills',
-      description:
-        initialData.softDescription ||
-        'Essential abilities that drive successful collaboration, leadership, and efficient project delivery.',
-      displayStyle: 'circular',
-      categories: softSkillsAsCategories,
-    });
-
-    return legacyTabs;
-  };
-
   const [headerTitle, setHeaderTitle] = useState(initialData.headerTitle || 'My Skills');
-  const [headerSubtitle, setHeaderSubtitle] = useState(
-    initialData.headerSubtitle ||
-      'A showcase of my technical proficiency and professional attributes driven by a passion for continuous learning.'
-  );
-  const [tabs, setTabs] = useState<SkillTabGroup[]>(getInitialTabs());
-  const [selectedTabId, setSelectedTabId] = useState<string>(
-    getInitialTabs()[0]?.id || 'tab-tech'
-  );
+  const [headerSubtitle, setHeaderSubtitle] = useState(initialData.headerSubtitle || '');
+  const [skills, setSkills] = useState<SkillItem[]>(initialData.skills || []);
+  const [modalCategoryFilter, setModalCategoryFilter] = useState<string>('All');
+
+  // Sync local modal state whenever the modal opens or fresh server data arrives
+  useEffect(() => {
+    if (isOpen) {
+      setHeaderTitle(initialData.headerTitle || 'My Skills');
+      setHeaderSubtitle(initialData.headerSubtitle || '');
+      setSkills(initialData.skills || []);
+
+      if (initialFocusSkillId) {
+        const target = (initialData.skills || []).find((s) => s.id === initialFocusSkillId);
+        setModalCategoryFilter(target ? target.category : 'All');
+      } else {
+        setModalCategoryFilter('All');
+      }
+    }
+  }, [isOpen, initialData, initialFocusSkillId]);
 
   if (!isOpen) return null;
 
-  const currentTab = tabs.find((t) => t.id === selectedTabId) || tabs[0];
+  // Adds a blank skill card at the top of the list so it can be edited immediately
+  const handleAddSkill = () => {
+    const defaultCategory =
+      modalCategoryFilter !== 'All' ? modalCategoryFilter : SKILL_CATEGORIES[0];
 
-  // Tab Helpers
-  const addTabGroup = () => {
-    const newTabId = `tab-${Date.now()}`;
-    const newTab: SkillTabGroup = {
-      id: newTabId,
-      tabName: 'Functional Skills',
-      description: 'Core functional capabilities, project methodologies, and domain knowledge.',
-      displayStyle: 'bar',
-      categories: [
-        {
-          id: `cat-${Date.now()}`,
-          title: 'Core Domain Capabilities',
-          skills: [
-            { id: `sk-1-${Date.now()}`, name: 'Agile & Scrum Methodologies', level: 85 },
-            { id: `sk-2-${Date.now()}`, name: 'System Architecture & Design', level: 80 },
-          ],
-        },
-      ],
+    const newSkill: SkillItem = {
+      id: `sk-${Date.now()}`,
+      name: '',
+      category: defaultCategory,
+      level: 'Intermediate',
+      description: '',
+      featured: false,
+      iconKey: 'auto',
     };
-    setTabs([...tabs, newTab]);
-    setSelectedTabId(newTabId);
+    setSkills([newSkill, ...skills]);
   };
 
-  const removeTabGroup = (tabId: string) => {
-    if (tabs.length <= 1) {
-      alert('You must have at least one toggle tab.');
+  // Removes a skill card while ensuring at least one skill stays in the section
+  const handleRemoveSkill = (id: string) => {
+    if (skills.length <= 1) {
+      alert('You must keep at least one skill.');
       return;
     }
-    const updated = tabs.filter((t) => t.id !== tabId);
-    setTabs(updated);
-    if (selectedTabId === tabId) {
-      setSelectedTabId(updated[0].id);
-    }
+    setSkills(skills.filter((sk) => sk.id !== id));
   };
 
-  const updateTabInfo = (tabId: string, key: 'tabName' | 'description' | 'displayStyle', val: string) => {
-    setTabs(
-      tabs.map((t) => (t.id === tabId ? { ...t, [key]: val } : t))
-    );
-  };
-
-  // Skill Section (Category) Helpers within current tab
-  const addCategoryToCurrentTab = () => {
-    if (!currentTab) return;
-    const newCat: SkillCategoryData = {
-      id: `cat-${Date.now()}`,
-      title: 'New Skill Section',
-      skills: [
-        { id: `sk-1-${Date.now()}`, name: 'New Skill 1', level: 80 },
-        { id: `sk-2-${Date.now()}`, name: 'New Skill 2', level: 75 },
-      ],
-    };
-    setTabs(
-      tabs.map((t) =>
-        t.id === currentTab.id ? { ...t, categories: [...t.categories, newCat] } : t
-      )
-    );
-  };
-
-  const removeCategoryFromCurrentTab = (catId: string) => {
-    if (!currentTab) return;
-    if (currentTab.categories.length <= 1) {
-      alert('A tab must have at least one skill section.');
-      return;
-    }
-    setTabs(
-      tabs.map((t) =>
-        t.id === currentTab.id
-          ? { ...t, categories: t.categories.filter((c) => c.id !== catId) }
-          : t
-      )
-    );
-  };
-
-  const updateCategoryTitleInTab = (catId: string, newTitle: string) => {
-    if (!currentTab) return;
-    setTabs(
-      tabs.map((t) =>
-        t.id === currentTab.id
-          ? {
-              ...t,
-              categories: t.categories.map((c) => (c.id === catId ? { ...c, title: newTitle } : c)),
-            }
-          : t
-      )
-    );
-  };
-
-  // Skill Helpers within Category
-  const addSkillToCategory = (catId: string) => {
-    if (!currentTab) return;
-    setTabs(
-      tabs.map((t) =>
-        t.id === currentTab.id
-          ? {
-              ...t,
-              categories: t.categories.map((c) => {
-                if (c.id === catId) {
-                  return {
-                    ...c,
-                    skills: [
-                      ...c.skills,
-                      { id: `sk-${Date.now()}`, name: 'New Skill Name', level: 80 },
-                    ],
-                  };
-                }
-                return c;
-              }),
-            }
-          : t
-      )
-    );
-  };
-
-  const removeSkillFromCategory = (catId: string, skillId: string) => {
-    if (!currentTab) return;
-    setTabs(
-      tabs.map((t) =>
-        t.id === currentTab.id
-          ? {
-              ...t,
-              categories: t.categories.map((c) => {
-                if (c.id === catId) {
-                  if (c.skills.length <= 1) {
-                    alert('A section must have at least one skill.');
-                    return c;
-                  }
-                  return { ...c, skills: c.skills.filter((s) => s.id !== skillId) };
-                }
-                return c;
-              }),
-            }
-          : t
-      )
-    );
-  };
-
-  const updateSkill = (
-    catId: string,
-    skillId: string,
-    key: 'name' | 'level',
-    val: string | number
+  // Updates a single field on a specific skill item
+  const handleUpdateSkill = <K extends keyof SkillItem>(
+    id: string,
+    key: K,
+    value: SkillItem[K]
   ) => {
-    if (!currentTab) return;
-    setTabs(
-      tabs.map((t) =>
-        t.id === currentTab.id
-          ? {
-              ...t,
-              categories: t.categories.map((c) => {
-                if (c.id === catId) {
-                  return {
-                    ...c,
-                    skills: c.skills.map((s) => (s.id === skillId ? { ...s, [key]: val } : s)),
-                  };
-                }
-                return c;
-              }),
-            }
-          : t
-      )
+    setSkills((prev) =>
+      prev.map((sk) => (sk.id === id ? { ...sk, [key]: value } : sk))
     );
   };
+
+  // Collect unique categories currently present plus standard categories
+  const availableCategories = Array.from(
+    new Set([...SKILL_CATEGORIES, ...skills.map((s) => s.category).filter(Boolean)])
+  );
+
+  const visibleSkills =
+    modalCategoryFilter === 'All'
+      ? skills
+      : skills.filter((s) => s.category === modalCategoryFilter);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const cleanedSkills = skills.map((sk) => ({
+      ...sk,
+      name: sk.name.trim() || 'Untitled Skill',
+      category: sk.category.trim() || 'Tools',
+      description: sk.description.trim(),
+    }));
+
     onSave({
       headerTitle,
       headerSubtitle,
-      tabs,
+      skills: cleanedSkills,
     });
     onClose();
   };
@@ -293,243 +128,236 @@ export const SkillsEditModal: React.FC<SkillsEditModalProps> = ({
     <AnimatePresence>
       <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md overflow-y-auto">
         <motion.div
-          initial={{ opacity: 0, scale: 0.9, y: 20 }}
+          initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.9, y: 20 }}
-          className="relative w-full max-w-3xl bg-[#0b0a10] border border-purple-500/50 rounded-3xl p-6 md:p-8 shadow-[0_0_60px_rgba(168,85,247,0.4)] my-8 max-h-[90vh] overflow-y-auto custom-scrollbar flex flex-col"
+          exit={{ opacity: 0, scale: 0.95, y: 20 }}
+          className="relative w-full max-w-4xl bg-[#0b0b10] border border-purple-500/40 rounded-3xl p-6 md:p-8 shadow-[0_0_60px_rgba(168,85,247,0.35)] my-8 max-h-[90vh] flex flex-col"
         >
           {/* Close Button */}
           <button
+            type="button"
             onClick={onClose}
-            className="absolute top-5 right-5 p-2 rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition-all z-10"
+            className="absolute top-6 right-6 p-2 rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition-all z-10"
           >
             <X size={20} />
           </button>
 
-          {/* Modal Header */}
-          <div className="flex items-center gap-3 mb-6 border-b border-purple-500/25 pb-4">
-            <div className="p-3 bg-purple-600/30 rounded-2xl text-purple-300 shadow-[0_0_20px_rgba(168,85,247,0.4)] border border-purple-500/40">
-              <Sliders size={24} />
+          {/* Header */}
+          <div className="flex items-center gap-3 mb-5 border-b border-purple-500/20 pb-4">
+            <div className="p-2.5 bg-purple-500/20 rounded-xl text-purple-400">
+              <Sparkles size={22} />
             </div>
             <div>
-              <h3 className="text-xl font-bold text-white tracking-tight">Edit Skills & Add New Toggle Tabs</h3>
-              <p className="text-xs text-purple-300/80 font-light">Add new toggle tabs (e.g. Functional Skills), add skill sections & set percentage levels.</p>
+              <h3 className="text-xl font-bold text-white">Manage Skills & Stack</h3>
+              <p className="text-xs text-slate-400">
+                Organize your tools by category, set proficiency tiers, and highlight featured skills.
+              </p>
             </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-6 flex-1">
-            {/* 1. SECTION HEADER TITLES */}
-            <div className="bg-purple-950/20 p-4 rounded-2xl border border-purple-500/30 flex flex-col gap-3">
-              <label className="text-xs font-semibold uppercase tracking-wider text-purple-300">Overall Section Title & Subtitle</label>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-5 overflow-y-auto pr-1 custom-scrollbar">
+            {/* Section Title & Subtitle */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-white/[0.03] border border-purple-500/20 p-4 rounded-2xl">
+              <div>
+                <label className="text-[11px] font-bold uppercase tracking-wider text-purple-300 mb-1.5 block">
+                  Section Title
+                </label>
                 <input
                   type="text"
                   required
                   value={headerTitle}
                   onChange={(e) => setHeaderTitle(e.target.value)}
-                  placeholder="e.g. My Skills"
-                  className="bg-black/60 border border-purple-500/40 rounded-xl py-2 px-3 text-white text-xs font-bold"
+                  className="w-full bg-black/50 border border-purple-500/30 rounded-xl py-2 px-3 text-white text-sm focus:outline-none focus:border-purple-400"
                 />
+              </div>
+              <div>
+                <label className="text-[11px] font-bold uppercase tracking-wider text-purple-300 mb-1.5 block">
+                  Section Subtitle
+                </label>
                 <input
                   type="text"
                   required
                   value={headerSubtitle}
                   onChange={(e) => setHeaderSubtitle(e.target.value)}
-                  placeholder="Subtitle description..."
-                  className="bg-black/60 border border-purple-500/40 rounded-xl py-2 px-3 text-white text-xs"
+                  className="w-full bg-black/50 border border-purple-500/30 rounded-xl py-2 px-3 text-white text-sm focus:outline-none focus:border-purple-400"
                 />
               </div>
             </div>
 
-            {/* 2. TOGGLE TABS HEADER BAR WITH + ADD NEW TAB BUTTON */}
-            <div className="flex items-center justify-between border-b border-purple-500/25 pb-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-purple-300">
-                Toggle Tabs ({tabs.length})
-              </span>
+            {/* Filter & Add Toolbar */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setModalCategoryFilter('All')}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                    modalCategoryFilter === 'All'
+                      ? 'bg-purple-600 text-white shadow-[0_0_12px_rgba(168,85,247,0.5)]'
+                      : 'bg-white/5 text-slate-400 hover:text-white border border-white/10'
+                  }`}
+                >
+                  <Layers size={12} /> All ({skills.length})
+                </button>
+                {availableCategories.map((cat) => {
+                  const count = skills.filter((s) => s.category === cat).length;
+                  if (count === 0) return null;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setModalCategoryFilter(cat)}
+                      className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
+                        modalCategoryFilter === cat
+                          ? 'bg-purple-600 text-white shadow-[0_0_12px_rgba(168,85,247,0.5)]'
+                          : 'bg-white/5 text-slate-400 hover:text-white border border-white/10'
+                      }`}
+                    >
+                      {cat} ({count})
+                    </button>
+                  );
+                })}
+              </div>
+
               <button
                 type="button"
-                onClick={addTabGroup}
-                className="px-3.5 py-1.5 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 shadow-[0_0_15px_rgba(168,85,247,0.5)]"
+                onClick={handleAddSkill}
+                className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-[0_0_15px_rgba(168,85,247,0.4)] transition-all"
               >
-                <Plus size={15} /> Add Entire New Toggle Tab
+                <Plus size={14} /> Add Skill
               </button>
             </div>
 
-            {/* TAB SELECTOR STRIP */}
-            <div className="flex gap-2 overflow-x-auto pb-2">
-              {tabs.map((tab) => {
-                const isSelected = tab.id === selectedTabId;
+            {/* Skills Editor List */}
+            <div className="flex flex-col gap-3">
+              {visibleSkills.map((sk) => {
+                const isFocused = initialFocusSkillId === sk.id;
                 return (
-                  <div key={tab.id} className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedTabId(tab.id)}
-                      className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
-                        isSelected
-                          ? 'bg-purple-600 text-white shadow-[0_0_15px_rgba(168,85,247,0.5)]'
-                          : 'bg-white/5 text-slate-300 hover:bg-white/10'
-                      }`}
-                    >
-                      <span>{tab.tabName}</span>
-                    </button>
-                    {tabs.length > 1 && (
+                  <div
+                    key={sk.id}
+                    className={`p-4 rounded-2xl border transition-all flex flex-col gap-3 ${
+                      isFocused
+                        ? 'bg-purple-950/30 border-purple-400 shadow-[0_0_20px_rgba(168,85,247,0.25)]'
+                        : 'bg-white/[0.03] border-purple-500/20'
+                    }`}
+                  >
+                    {/* Top Row: Icon Preview, Name, Featured Toggle, Delete */}
+                    <div className="flex flex-wrap items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-black/60 border border-white/10 flex items-center justify-center shrink-0">
+                        {renderSkillIcon(sk.name, sk.iconKey, 22)}
+                      </div>
+
+                      <input
+                        type="text"
+                        required
+                        value={sk.name}
+                        onChange={(e) => handleUpdateSkill(sk.id, 'name', e.target.value)}
+                        placeholder="Skill Name (e.g. React.js, Python, Figma)"
+                        className="flex-1 min-w-[180px] bg-black/50 border border-purple-500/30 rounded-xl py-2 px-3 text-white text-sm font-semibold focus:outline-none focus:border-purple-400"
+                      />
+
                       <button
                         type="button"
-                        onClick={() => removeTabGroup(tab.id)}
-                        className="p-1.5 text-red-400 hover:bg-red-500/10 rounded-lg transition-all"
-                        title={`Delete Tab "${tab.tabName}"`}
+                        onClick={() => handleUpdateSkill(sk.id, 'featured', !sk.featured)}
+                        className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-all ${
+                          sk.featured
+                            ? 'bg-amber-500/20 text-amber-300 border-amber-400/50'
+                            : 'bg-black/40 text-slate-400 border-white/10 hover:text-white'
+                        }`}
+                        title="Toggle Featured Badge"
                       >
-                        <Trash2 size={14} />
+                        <Star size={13} className={sk.featured ? 'fill-amber-300' : ''} />
+                        Featured
                       </button>
-                    )}
+
+                      {skills.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveSkill(sk.id)}
+                          className="p-2 rounded-xl bg-red-500/10 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/20 transition-all"
+                          title="Delete Skill"
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      )}
+                    </div>
+
+                    {/* Middle Row: Category, Proficiency Level, Icon Selector */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div>
+                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1 block">
+                          Category
+                        </label>
+                        <select
+                          value={sk.category}
+                          onChange={(e) => handleUpdateSkill(sk.id, 'category', e.target.value)}
+                          className="w-full bg-black/60 border border-purple-500/30 rounded-xl py-2 px-3 text-white text-xs focus:outline-none focus:border-purple-400"
+                        >
+                          {availableCategories.map((cat) => (
+                            <option key={cat} value={cat} className="bg-[#0b0b10]">
+                              {cat}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1 block">
+                          Proficiency Level
+                        </label>
+                        <select
+                          value={sk.level}
+                          onChange={(e) =>
+                            handleUpdateSkill(sk.id, 'level', e.target.value as ProficiencyLevel)
+                          }
+                          className="w-full bg-black/60 border border-purple-500/30 rounded-xl py-2 px-3 text-white text-xs focus:outline-none focus:border-purple-400"
+                        >
+                          {PROFICIENCY_LEVELS.map((lvl) => (
+                            <option key={lvl} value={lvl} className="bg-[#0b0b10]">
+                              {lvl}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1 block">
+                          Tool / Language Icon
+                        </label>
+                        <select
+                          value={sk.iconKey || 'auto'}
+                          onChange={(e) => handleUpdateSkill(sk.id, 'iconKey', e.target.value)}
+                          className="w-full bg-black/60 border border-purple-500/30 rounded-xl py-2 px-3 text-white text-xs focus:outline-none focus:border-purple-400"
+                        >
+                          {SKILL_ICON_OPTIONS.map((opt) => (
+                            <option key={opt.key} value={opt.key} className="bg-[#0b0b10]">
+                              {opt.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Bottom Row: Short Description */}
+                    <div>
+                      <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1 block">
+                        Short Description
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={sk.description}
+                        onChange={(e) => handleUpdateSkill(sk.id, 'description', e.target.value)}
+                        placeholder="Brief summary of how you use this technology..."
+                        className="w-full bg-black/50 border border-purple-500/30 rounded-xl py-2 px-3 text-slate-200 text-xs focus:outline-none focus:border-purple-400"
+                      />
+                    </div>
                   </div>
                 );
               })}
             </div>
 
-            {/* 3. SELECTED TAB EDITOR PANEL */}
-            {currentTab && (
-              <div className="p-5 bg-purple-950/20 border border-purple-500/30 rounded-2xl flex flex-col gap-5">
-                {/* Tab Info: Name, Description, Display Style */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 border-b border-purple-500/20 pb-4">
-                  <div>
-                    <label className="text-[11px] font-bold text-purple-300 block mb-1">Tab Name</label>
-                    <input
-                      type="text"
-                      required
-                      value={currentTab.tabName}
-                      onChange={(e) => updateTabInfo(currentTab.id, 'tabName', e.target.value)}
-                      placeholder="e.g. Functional Skills"
-                      className="w-full bg-black/60 border border-purple-500/40 rounded-xl py-2 px-3 text-white text-xs font-bold"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="text-[11px] font-bold text-purple-300 block mb-1">Tab Subtitle / Description</label>
-                    <input
-                      type="text"
-                      required
-                      value={currentTab.description}
-                      onChange={(e) => updateTabInfo(currentTab.id, 'description', e.target.value)}
-                      placeholder="Tab description..."
-                      className="w-full bg-black/60 border border-purple-500/40 rounded-xl py-2 px-3 text-white text-xs"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="text-[11px] font-bold text-purple-300 block mb-1 flex items-center gap-1">
-                      <Eye size={12} /> Display Layout Style
-                    </label>
-                    <select
-                      value={currentTab.displayStyle || 'bar'}
-                      onChange={(e) => updateTabInfo(currentTab.id, 'displayStyle', e.target.value as 'bar' | 'circular')}
-                      className="w-full bg-black/60 border border-purple-500/40 rounded-xl py-2 px-3 text-white text-xs cursor-pointer"
-                    >
-                      <option value="bar">Progress Bars Grid</option>
-                      <option value="circular">Circular Percentage Badges</option>
-                    </select>
-                  </div>
-                </div>
-
-                {/* Skill Sections under this Tab */}
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-purple-300 flex items-center gap-2">
-                    <Layers size={16} /> Skill Sections under "{currentTab.tabName}" ({currentTab.categories.length})
-                  </span>
-                  <button
-                    type="button"
-                    onClick={addCategoryToCurrentTab}
-                    className="px-3.5 py-1.5 bg-purple-600/80 hover:bg-purple-600 text-white text-xs font-bold rounded-xl transition-all flex items-center gap-1 shadow-[0_0_10px_rgba(168,85,247,0.3)]"
-                  >
-                    <Plus size={14} /> Add Skill Section
-                  </button>
-                </div>
-
-                {/* Category List */}
-                <div className="flex flex-col gap-5">
-                  {currentTab.categories.map((cat) => (
-                    <div key={cat.id} className="p-4 bg-black/50 border border-purple-500/30 rounded-xl flex flex-col gap-4">
-                      {/* Section Title & Buttons */}
-                      <div className="flex items-center justify-between gap-3">
-                        <input
-                          type="text"
-                          required
-                          value={cat.title}
-                          onChange={(e) => updateCategoryTitleInTab(cat.id, e.target.value)}
-                          placeholder="Section Title (e.g. Agile PM / Infrastructure)"
-                          className="flex-1 max-w-sm bg-white/5 border border-purple-500/30 rounded-lg py-1.5 px-3 text-white text-xs font-bold"
-                        />
-
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => addSkillToCategory(cat.id)}
-                            className="px-3 py-1 bg-purple-600/80 hover:bg-purple-600 text-white text-xs font-bold rounded-lg transition-all flex items-center gap-1"
-                          >
-                            <Plus size={13} /> Add Skill
-                          </button>
-                          {currentTab.categories.length > 1 && (
-                            <button
-                              type="button"
-                              onClick={() => removeCategoryFromCurrentTab(cat.id)}
-                              className="p-1.5 bg-red-500/20 text-red-400 hover:bg-red-600 hover:text-white rounded-lg transition-all text-xs font-bold flex items-center gap-1"
-                              title="Delete Section"
-                            >
-                              <Trash2 size={13} /> Delete Section
-                            </button>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Skill Items */}
-                      <div className="flex flex-col gap-2.5">
-                        {cat.skills.map((sk) => (
-                          <div key={sk.id} className="p-2.5 bg-white/5 border border-purple-500/20 rounded-lg flex items-center gap-3">
-                            <input
-                              type="text"
-                              required
-                              value={sk.name}
-                              onChange={(e) => updateSkill(cat.id, sk.id, 'name', e.target.value)}
-                              placeholder="Skill Name (e.g. Project Management)"
-                              className="flex-1 bg-black/40 border border-purple-500/30 rounded-md py-1.5 px-3 text-white text-xs"
-                            />
-
-                            <div className="flex items-center gap-2 w-44">
-                              <input
-                                type="range"
-                                min={0}
-                                max={100}
-                                value={sk.level}
-                                onChange={(e) => updateSkill(cat.id, sk.id, 'level', parseInt(e.target.value) || 0)}
-                                className="w-full accent-purple-500 cursor-pointer"
-                              />
-                              <div className="flex items-center gap-0.5 bg-purple-950/80 border border-purple-500/40 rounded-lg px-2 py-0.5 text-purple-300 font-bold text-xs w-14 justify-center">
-                                <span>{sk.level}</span>
-                                <Percent size={10} />
-                              </div>
-                            </div>
-
-                            {cat.skills.length > 1 && (
-                              <button
-                                type="button"
-                                onClick={() => removeSkillFromCategory(cat.id, sk.id)}
-                                className="p-1 text-red-400 hover:text-red-300 rounded-md transition-all"
-                                title="Remove Skill"
-                              >
-                                <Trash2 size={14} />
-                              </button>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
             {/* Modal Footer Buttons */}
-            <div className="flex justify-end gap-3 pt-4 border-t border-purple-500/20 mt-auto">
+            <div className="flex justify-end gap-3 pt-4 border-t border-purple-500/20 sticky bottom-0 bg-[#0b0b10] pb-1">
               <button
                 type="button"
                 onClick={onClose}
