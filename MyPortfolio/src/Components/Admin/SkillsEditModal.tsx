@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Save, Sparkles, Plus, Trash2, Star, Layers } from 'lucide-react';
 import {
+  CAREER_ROLES,
+  CareerRole,
   ProficiencyLevel,
   SKILL_CATEGORIES,
   SkillItem,
@@ -73,8 +75,24 @@ export const SkillsEditModal: React.FC<SkillsEditModalProps> = ({
       description: '',
       featured: false,
       iconKey: 'auto',
+      roles: ['Full-Stack & SWE'],
     };
     setSkills([newSkill, ...skills]);
+  };
+
+  // Toggles a career role tag on a specific skill item
+  const handleToggleRole = (id: string, role: CareerRole) => {
+    setSkills((prev) =>
+      prev.map((sk) => {
+        if (sk.id !== id) return sk;
+        const currentRoles = sk.roles || [];
+        const hasRole = currentRoles.includes(role);
+        const nextRoles = hasRole
+          ? currentRoles.filter((r) => r !== role)
+          : [...currentRoles, role];
+        return { ...sk, roles: nextRoles };
+      })
+    );
   };
 
   // Removes a skill card while ensuring at least one skill stays in the section
@@ -334,6 +352,32 @@ export const SkillsEditModal: React.FC<SkillsEditModalProps> = ({
                             </option>
                           ))}
                         </select>
+                      </div>
+                    </div>
+
+                    {/* Career Role Tags */}
+                    <div>
+                      <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 block">
+                        Applicable Career Roles
+                      </label>
+                      <div className="flex flex-wrap gap-1.5">
+                        {CAREER_ROLES.map((role) => {
+                          const isSelected = (sk.roles || []).includes(role);
+                          return (
+                            <button
+                              key={role}
+                              type="button"
+                              onClick={() => handleToggleRole(sk.id, role)}
+                              className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-all ${
+                                isSelected
+                                  ? 'bg-purple-600/30 text-purple-200 border-purple-400/60'
+                                  : 'bg-black/40 text-slate-500 border-white/10 hover:text-slate-300'
+                              }`}
+                            >
+                              {role}
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
 
