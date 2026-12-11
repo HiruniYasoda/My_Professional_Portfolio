@@ -3,7 +3,6 @@ import { apiRequest } from '../services/api';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Music, Scroll, Pencil } from 'lucide-react';
 import Volunteering from './Volunteering';
-import Achievements from './Achievements';
 import { UniversityGradingCard } from '../Components/UniversityGradingCard';
 import { useAdmin } from '../Context/AdminContext';
 import {
@@ -338,7 +337,7 @@ const OtherQualifications: React.FC<{ items: QualificationItem[] }> = ({ items }
 // --- MAIN SECTION ---
 const HighlightsSection: React.FC = () => {
   const { isAdmin } = useAdmin();
-  const [activeTab, setActiveTab] = useState<'education' | 'achievements' | 'volunteering'>('education');
+  const [activeTab, setActiveTab] = useState<'education' | 'volunteering'>('education');
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
   const [eduData, setEduData] = useState<EducationSectionData>({
@@ -372,7 +371,7 @@ const HighlightsSection: React.FC = () => {
     }
   };
 
-  const tabs = ['Education', 'Achievements', 'Volunteering'];
+  const tabs = ['Education', 'Volunteering'];
 
   return (
     <section id="highlights" className="relative min-h-screen w-full bg-black overflow-hidden py-24 flex flex-col items-center">
@@ -474,18 +473,6 @@ const HighlightsSection: React.FC = () => {
                 <UniversityGradingCard className="w-full max-w-xl" />
                 <OtherQualifications items={eduData.otherQualifications} />
               </div>
-            </motion.div>
-          )}
-
-          {activeTab === 'achievements' && (
-            <motion.div
-              key="achievements"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              transition={{ duration: 0.4 }}
-            >
-              <Achievements />
             </motion.div>
           )}
 
