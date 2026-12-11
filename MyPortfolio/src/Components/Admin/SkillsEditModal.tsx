@@ -26,6 +26,7 @@ const PROFICIENCY_LEVELS: ProficiencyLevel[] = [
   'Intermediate',
   'Proficient',
   'Advanced',
+  'Enthusiast',
 ];
 
 /**
