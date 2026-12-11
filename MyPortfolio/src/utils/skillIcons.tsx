@@ -51,6 +51,8 @@ import {
   SiPowerbi,
   SiTableau,
   SiMicrosoftexcel,
+  SiGooglesheets,
+  SiMicrosoftoffice,
   SiDiagramsdotnet,
   SiVercel,
   SiRender,
@@ -75,6 +77,7 @@ import {
   Code2,
   GitBranch,
   Kanban,
+  LayoutGrid,
   Network,
   ShieldCheck,
   Sparkles,
@@ -131,8 +134,12 @@ export const SKILL_ICON_OPTIONS: IconOption[] = [
   { key: 'agile', label: 'Agile / Scrum / Kanban' },
   { key: 'powerbi', label: 'Power BI' },
   { key: 'tableau', label: 'Tableau' },
-  { key: 'excel', label: 'Advanced Excel' },
-  { key: 'drawio', label: 'Draw.io / UML / BPM' },
+  { key: 'excel', label: 'Microsoft Excel' },
+  { key: 'sheets', label: 'Google Sheets' },
+  { key: 'drawio', label: 'Draw.io' },
+  { key: 'visio', label: 'MS Visio' },
+  { key: 'lucidchart', label: 'Lucidchart' },
+  { key: 'camunda', label: 'Camunda' },
   { key: 'requirements', label: 'Requirements & Analysis' },
   { key: 'governance', label: 'IT Governance (ITIL/COBIT)' },
   { key: 'postman', label: 'Postman / API Testing' },
@@ -259,8 +266,14 @@ export function renderSkillIcon(skillName: string, iconKey?: string, size = 28):
     return <SiPowerbi size={size} className="text-[#F2C811]" />;
   }
   if (key.includes('tableau')) return <SiTableau size={size} className="text-[#E97627]" />;
+  if (key.includes('sheets') || key.includes('google sheet')) {
+    return <SiGooglesheets size={size} className="text-[#34A853]" />;
+  }
   if (key.includes('excel')) return <SiMicrosoftexcel size={size} className="text-[#217346]" />;
-  if (key.includes('draw') || key.includes('uml') || key.includes('bpm') || key.includes('visio') || key.includes('lucid')) {
+  if (key.includes('visio')) return <SiMicrosoftoffice size={size} className="text-[#3955A3]" />;
+  if (key.includes('lucid')) return <LayoutGrid size={size} className="text-[#F97316]" />;
+  if (key.includes('camunda')) return <Workflow size={size} className="text-[#FC5D0D]" />;
+  if (key.includes('draw') || key.includes('uml')) {
     return <SiDiagramsdotnet size={size} className="text-[#F08705]" />;
   }
   if (key.includes('requirement') || key.includes('elicitation') || key.includes('journey') || key.includes('scope')) {
@@ -269,7 +282,7 @@ export function renderSkillIcon(skillName: string, iconKey?: string, size = 28):
   if (key.includes('itil') || key.includes('cobit') || key.includes('governance') || key.includes('risk') || key.includes('audit')) {
     return <ShieldCheck size={size} className="text-cyan-400" />;
   }
-  if (key.includes('process') || key.includes('architecture')) {
+  if (key.includes('process') || key.includes('bpm') || key.includes('architecture')) {
     return <Network size={size} className="text-indigo-400" />;
   }
 
