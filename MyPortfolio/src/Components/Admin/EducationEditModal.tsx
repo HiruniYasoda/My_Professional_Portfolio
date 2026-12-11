@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Save, Plus, Trash2, GraduationCap, Award, ListPlus } from 'lucide-react';
 
@@ -40,14 +40,6 @@ export const EducationEditModal: React.FC<EducationEditModalProps> = ({
     initialData.otherQualifications || []
   );
   const [activeTab, setActiveTab] = useState<'timeline' | 'other'>('timeline');
-
-  // Keep modal state synced with latest education data whenever opened
-  useEffect(() => {
-    if (isOpen) {
-      setTimeline(initialData.timeline || []);
-      setOtherQualifications(initialData.otherQualifications || []);
-    }
-  }, [isOpen, initialData]);
 
   if (!isOpen) return null;
 
