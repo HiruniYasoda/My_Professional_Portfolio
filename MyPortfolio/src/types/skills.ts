@@ -25,35 +25,22 @@ export const CAREER_ROLES: CareerRole[] = [
   'Hobbies & Design',
 ];
 
-// Available categories for organizing and sub-filtering skills within each role
+// Clean category names (roles can share category names like Programming Languages or Tools with role-specific skills)
 export const SKILL_CATEGORIES = [
-  // Full-Stack & SWE
   'Frontend',
   'Backend',
-  'Programming Languages',
   'Database',
-  'DevOps & Cloud',
-  'Tools',
-  // AI & ML Engineer
+  'Programming Languages',
   'AI Frameworks & LLMs',
   'ML & Data Science',
-  'AI Languages',
-  'AI & MLOps Tools',
-  // Project Manager
-  'PM Methodologies',
-  'PM & Collaboration Tools',
-  'Governance & Reporting',
-  // Business Analyst
-  'Analysis & Modeling',
+  'Methodologies',
   'BI & Data Analytics',
-  'BA & Diagramming Tools',
-  // QA Engineer
-  'QA Methodologies',
-  'Testing & Validation Tools',
-  'Bug Tracking & QA Boards',
-  // Hobbies & Design
+  'Governance & Reporting',
+  'Programming & Validation',
+  'DevOps & Cloud',
   'Design',
   'Hobbies',
+  'Tools',
 ] as const;
 
 // Represents a single skill card item displayed in the Skills grid
