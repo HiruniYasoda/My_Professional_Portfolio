@@ -1,36 +1,59 @@
 // Proficiency tiers used instead of arbitrary percentages
-export type ProficiencyLevel = 'Familiar' | 'Intermediate' | 'Proficient' | 'Advanced';
+export type ProficiencyLevel =
+  | 'Familiar'
+  | 'Intermediate'
+  | 'Proficient'
+  | 'Advanced'
+  | 'Enthusiast';
 
-// Major career tracks aligned with Hiruni's target roles
+// Major career & personal tracks displayed in the top RoleFilterBar
 export type CareerRole =
   | 'Full-Stack & SWE'
   | 'AI & ML Engineer'
   | 'Project Manager'
   | 'Business Analyst'
-  | 'QA Engineer';
+  | 'QA Engineer'
+  | 'Hobbies & Design';
 
-// Ordered list of selectable career roles for the top filter bar
+// Ordered list of selectable roles for the top filter bar
 export const CAREER_ROLES: CareerRole[] = [
   'Full-Stack & SWE',
   'AI & ML Engineer',
   'Project Manager',
   'Business Analyst',
   'QA Engineer',
+  'Hobbies & Design',
 ];
 
-// Available categories for organizing and sub-filtering skills
+// Available categories for organizing and sub-filtering skills within each role
 export const SKILL_CATEGORIES = [
+  // Full-Stack & SWE
   'Frontend',
   'Backend',
   'Programming Languages',
   'Database',
-  'AI & ML',
-  'PM & Agile',
-  'Business Analysis & BI',
-  'QA & Testing',
   'DevOps & Cloud',
-  'Design & Creative Tools',
   'Tools',
+  // AI & ML Engineer
+  'AI Frameworks & LLMs',
+  'ML & Data Science',
+  'AI Languages',
+  'AI & MLOps Tools',
+  // Project Manager
+  'PM Methodologies',
+  'PM & Collaboration Tools',
+  'Governance & Reporting',
+  // Business Analyst
+  'Analysis & Modeling',
+  'BI & Data Analytics',
+  'BA & Diagramming Tools',
+  // QA Engineer
+  'QA Methodologies',
+  'Testing & Validation Tools',
+  'Bug Tracking & QA Boards',
+  // Hobbies & Design
+  'Design',
+  'Hobbies',
 ] as const;
 
 // Represents a single skill card item displayed in the Skills grid
