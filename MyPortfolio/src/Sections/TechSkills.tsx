@@ -107,6 +107,9 @@ const SkillsSection: React.FC = () => {
     });
   }, [roleFilteredSkills, selectedCategory, featuredOnly]);
 
+  // Restrict height to 3 rows with vertical scroll only in the lengthy "All Roles" view
+  const shouldScrollAllGrid = selectedRole === 'All' && filteredSkills.length > 12;
+
   return (
     <section id="skills" className="relative min-h-screen w-full bg-black overflow-hidden py-24">
       {/* Admin Skills Modal */}
@@ -242,22 +245,38 @@ const SkillsSection: React.FC = () => {
 
         {/* Skills Cards Grid */}
         {filteredSkills.length > 0 ? (
-          <motion.div
-            layout
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
-          >
-            <AnimatePresence mode="popLayout">
-              {filteredSkills.map((skill, idx) => (
-                <SkillCard
-                  key={skill.id}
-                  skill={skill}
-                  index={idx}
-                  isAdmin={isAdmin}
-                  onEdit={handleEditSingleSkill}
-                />
-              ))}
-            </AnimatePresence>
-          </motion.div>
+          <div>
+            <div
+              className={
+                shouldScrollAllGrid
+                  ? 'max-h-[690px] overflow-y-auto pr-2 pt-1 pb-2 dark-skills-scrollbar'
+                  : ''
+              }
+            >
+              <motion.div
+                layout
+                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
+              >
+                <AnimatePresence mode="popLayout">
+                  {filteredSkills.map((skill, idx) => (
+                    <SkillCard
+                      key={skill.id}
+                      skill={skill}
+                      index={idx}
+                      isAdmin={isAdmin}
+                      onEdit={handleEditSingleSkill}
+                    />
+                  ))}
+                </AnimatePresence>
+              </motion.div>
+            </div>
+
+            {shouldScrollAllGrid && (
+              <p className="text-center text-[11px] font-mono text-slate-500 mt-3">
+                Showing {filteredSkills.length} skills — scroll inside to view all, or pick a career role above
+              </p>
+            )}
+          </div>
         ) : (
           <div className="flex flex-col items-center justify-center py-16 text-center rounded-2xl border border-purple-500/20 bg-white/[0.02]">
             <p className="text-slate-400 text-sm mb-3">
