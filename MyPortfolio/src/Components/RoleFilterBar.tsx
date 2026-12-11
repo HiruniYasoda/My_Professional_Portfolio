@@ -75,7 +75,7 @@ export const RoleFilterBar: React.FC<RoleFilterBarProps> = ({
               key={tab.id}
               type="button"
               onClick={() => onSelectRole(tab.id)}
-              className={`relative inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs md:text-sm font-semibold transition-all duration-200 ${
+              className={`relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 ${
                 isActive
                   ? 'text-white bg-purple-600/25 border border-purple-400/70 shadow-[0_0_20px_rgba(168,85,247,0.3)]'
                   : 'text-slate-400 bg-white/[0.03] border border-white/10 hover:text-white hover:border-purple-400/40'
