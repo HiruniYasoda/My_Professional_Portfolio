@@ -136,7 +136,7 @@ export const SkillsEditModal: React.FC<SkillsEditModalProps> = ({
     }));
 
     onSave({
-      schemaVersion: 2,
+      schemaVersion: 3,
       headerTitle,
       headerSubtitle,
       skills: cleanedSkills,
