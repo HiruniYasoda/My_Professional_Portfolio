@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { apiRequest } from '../services/api';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Music, Scroll, Pencil, GraduationCap } from 'lucide-react';
+import { Music, Scroll, Pencil } from 'lucide-react';
 import Volunteering from './Volunteering';
 import Achievements from './Achievements';
+import { UniversityGradingCard } from '../Components/UniversityGradingCard';
 import { useAdmin } from '../Context/AdminContext';
 import {
   EducationEditModal,
@@ -120,79 +121,66 @@ const GlassCard: React.FC<{
   );
 };
 
-// --- DYNAMIC SNAKE TIMELINE (BENDS DOWNWARD ROW-BY-ROW FOR N ITEMS) ---
-const SnakeTimeline: React.FC<{ items: EducationItem[] }> = ({ items }) => {
-  const numItems = items.length;
-  const itemsPerRow = 3;
-  const numRows = Math.max(1, Math.ceil(numItems / itemsPerRow));
-  const TOP_Y = 150;
-  const ROW_GAP = 180;
-  const totalHeight = numRows * ROW_GAP + 120;
+// --- DESKTOP SNAKE TIMELINE + SPLIT ACADEMIC STANDING & QUALIFICATIONS LAYOUT ---
+const SnakeTimelineLayout: React.FC<{
+  items: EducationItem[];
+  otherQualifications: QualificationItem[];
+}> = ({ items, otherQualifications }) => {
+  const row1Items = items.slice(0, 3);
+  // Second row flows right-to-left: Diploma in IT (right, idx 3) -> B.Sc (middle, idx 4)
+  const row2LeftCard = items[4];
+  const row2RightCard = items[3];
+  const extraItems = items.slice(5);
 
-  // Build dynamic SVG path
-  let pathD = '';
-  for (let r = 0; r < numRows; r++) {
-    const y = TOP_Y + r * ROW_GAP;
-    if (r === 0) {
-      pathD += `M 100 ${y} `;
-    }
+  const ROW1_Y = 155;
+  const ROW2_Y = 335;
+  const SVG_HEIGHT = 365;
+  const ARROW_END_X = 374;
 
-    if (r % 2 === 0) {
-      // Even row: Left -> Right
-      pathD += `L 950 ${y} `;
-      if (r < numRows - 1) {
-        const nextY = y + ROW_GAP;
-        pathD += `Q 1050 ${y} 1050 ${y + ROW_GAP / 2} Q 1050 ${nextY} 950 ${nextY} `;
-      }
-    } else {
-      // Odd row: Right -> Left
-      pathD += `L 100 ${y} `;
-      if (r < numRows - 1) {
-        const nextY = y + ROW_GAP;
-        pathD += `Q 0 ${y} 0 ${y + ROW_GAP / 2} Q 0 ${nextY} 100 ${nextY} `;
-      }
-    }
-  }
+  // Smooth snake path: Left -> Right across Row 1, U-bend on right, Right -> Left stopping before the left GPA card
+  const pathD = `M 145 ${ROW1_Y} L 903 ${ROW1_Y} Q 1015 ${ROW1_Y} 1015 ${(ROW1_Y + ROW2_Y) / 2} Q 1015 ${ROW2_Y} 903 ${ROW2_Y} L ${ARROW_END_X} ${ROW2_Y}`;
 
-  const lastRow = numRows - 1;
-  const lastY = TOP_Y + lastRow * ROW_GAP;
-  const isLastRowEven = lastRow % 2 === 0;
+  const row1Cols = ['14%', '50%', '86%'];
 
   return (
-    <div className="relative w-full max-w-6xl hidden md:block mt-12 mb-8" style={{ height: `${totalHeight}px` }}>
-      <svg className="absolute inset-0 w-full h-full pointer-events-none z-0 overflow-visible" viewBox={`0 0 1050 ${totalHeight}`}>
-        <defs>
-          <linearGradient id="purpleGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#7e22ce" />
-            <stop offset="50%" stopColor="#d946ef" />
-            <stop offset="100%" stopColor="#a855f7" />
-          </linearGradient>
-          <filter id="neonGlow">
-            <feGaussianBlur stdDeviation="5" result="coloredBlur" />
-            <feMerge>
-              <feMergeNode in="coloredBlur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
+    <div className="relative w-full max-w-6xl hidden md:block mt-8 mb-8">
+      {/* Upper Snake Arrow & Row 1 Milestones */}
+      <div className="relative w-full" style={{ height: `${SVG_HEIGHT}px` }}>
+        <svg
+          className="absolute inset-0 w-full h-full pointer-events-none z-0 overflow-visible"
+          viewBox={`0 0 1050 ${SVG_HEIGHT}`}
+        >
+          <defs>
+            <linearGradient id="purpleGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#7e22ce" />
+              <stop offset="50%" stopColor="#d946ef" />
+              <stop offset="100%" stopColor="#a855f7" />
+            </linearGradient>
+            <filter id="neonGlow">
+              <feGaussianBlur stdDeviation="5" result="coloredBlur" />
+              <feMerge>
+                <feMergeNode in="coloredBlur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
 
-        <motion.path
-          d={pathD}
-          fill="none"
-          stroke="url(#purpleGradient)"
-          strokeWidth="6"
-          strokeLinecap="round"
-          filter="url(#neonGlow)"
-          initial={{ pathLength: 0 }}
-          whileInView={{ pathLength: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 2.5, ease: 'easeInOut' }}
-        />
-
-        {/* Arrowhead at end */}
-        {isLastRowEven ? (
           <motion.path
-            d={`M 930 ${lastY - 15} L 960 ${lastY} L 930 ${lastY + 15}`}
+            d={pathD}
+            fill="none"
+            stroke="url(#purpleGradient)"
+            strokeWidth="6"
+            strokeLinecap="round"
+            filter="url(#neonGlow)"
+            initial={{ pathLength: 0 }}
+            whileInView={{ pathLength: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 2.2, ease: 'easeInOut' }}
+          />
+
+          {/* Arrowhead pointing left directly toward the tall University Grading card */}
+          <motion.path
+            d={`M ${ARROW_END_X + 22} ${ROW2_Y - 12} L ${ARROW_END_X - 2} ${ROW2_Y} L ${ARROW_END_X + 22} ${ROW2_Y + 12}`}
             fill="none"
             stroke="#d946ef"
             strokeWidth="6"
@@ -201,49 +189,16 @@ const SnakeTimeline: React.FC<{ items: EducationItem[] }> = ({ items }) => {
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
-            transition={{ delay: 2.5, duration: 0.5 }}
+            transition={{ delay: 2.1, duration: 0.45 }}
           />
-        ) : (
-          <motion.path
-            d={`M 120 ${lastY - 15} L 90 ${lastY} L 120 ${lastY + 15}`}
-            fill="none"
-            stroke="#d946ef"
-            strokeWidth="6"
-            strokeLinecap="round"
-            filter="url(#neonGlow)"
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ delay: 2.5, duration: 0.5 }}
-          />
-        )}
-      </svg>
+        </svg>
 
-      {/* Item Dot & Card Placement */}
-      {items.map((item, idx) => {
-        const row = Math.floor(idx / 3);
-        const colInRow = idx % 3;
-        const isEvenRow = row % 2 === 0;
-        const y = TOP_Y + row * ROW_GAP;
-
-        let xPosStyle: React.CSSProperties = {};
-        if (isEvenRow) {
-          if (colInRow === 0) xPosStyle = { left: '10%' };
-          else if (colInRow === 1) xPosStyle = { left: '50%' };
-          else xPosStyle = { left: '90%' };
-        } else {
-          if (colInRow === 0) xPosStyle = { left: '90%' };
-          else if (colInRow === 1) xPosStyle = { left: '50%' };
-          else xPosStyle = { left: '10%' };
-        }
-
-        const isCardAbove = isEvenRow;
-
-        return (
+        {/* Row 1 Dots & Cards (Left -> Right) */}
+        {row1Items.map((item, idx) => (
           <div
             key={item.id || idx}
             className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center z-10"
-            style={{ ...xPosStyle, top: `${y}px` }}
+            style={{ left: row1Cols[idx] || '50%', top: `${ROW1_Y}px` }}
           >
             <NeonDot />
             <GlassCard
@@ -251,11 +206,77 @@ const SnakeTimeline: React.FC<{ items: EducationItem[] }> = ({ items }) => {
               subtitle={item.subtitle}
               italic={item.italic}
               points={item.points}
-              className={`absolute w-[280px] ${isCardAbove ? 'bottom-8' : 'top-8'}`}
+              className="absolute w-[280px] bottom-8"
             />
           </div>
-        );
-      })}
+        ))}
+
+        {/* Row 2 Dots aligned dead-center above the two Right-Column cards */}
+        {row2RightCard && (
+          <div
+            className="absolute -translate-x-1/2 -translate-y-1/2 z-10"
+            style={{ left: '84.5%', top: `${ROW2_Y}px` }}
+          >
+            <NeonDot />
+          </div>
+        )}
+        {row2LeftCard && (
+          <div
+            className="absolute -translate-x-1/2 -translate-y-1/2 z-10"
+            style={{ left: '50.2%', top: `${ROW2_Y}px` }}
+          >
+            <NeonDot />
+          </div>
+        )}
+      </div>
+
+      {/* Lower Split Grid: Tall Left University Grading Card + Right Row-2 Cards & Other Qualifications */}
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-stretch -mt-12 relative z-20">
+        {/* Left Column: Tall Summarized University Grading & GPA Card */}
+        <div className="md:col-span-4 flex">
+          <UniversityGradingCard className="w-full h-full" />
+        </div>
+
+        {/* Right Column: Row 2 Education Cards + Other Qualifications Aligned Flush at Bottom */}
+        <div className="md:col-span-8 pt-12 flex flex-col justify-between gap-10">
+          {/* Row 2 Education Cards (B.Sc on left under 50% dot, Diploma In IT on right under 85% dot) */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {row2LeftCard ? (
+              <GlassCard
+                title={row2LeftCard.title}
+                subtitle={row2LeftCard.subtitle}
+                italic={row2LeftCard.italic}
+                points={row2LeftCard.points}
+                className="w-full h-full"
+              />
+            ) : (
+              <div />
+            )}
+            {row2RightCard && (
+              <GlassCard
+                title={row2RightCard.title}
+                subtitle={row2RightCard.subtitle}
+                italic={row2RightCard.italic}
+                points={row2RightCard.points}
+                className="w-full h-full"
+              />
+            )}
+            {extraItems.map((extra, idx) => (
+              <GlassCard
+                key={extra.id || idx}
+                title={extra.title}
+                subtitle={extra.subtitle}
+                italic={extra.italic}
+                points={extra.points}
+                className="w-full h-full"
+              />
+            ))}
+          </div>
+
+          {/* Other Qualifications Section */}
+          <OtherQualifications items={otherQualifications} />
+        </div>
+      </div>
     </div>
   );
 };
@@ -284,9 +305,9 @@ const OtherQualifications: React.FC<{ items: QualificationItem[] }> = ({ items }
   if (!items || items.length === 0) return null;
 
   return (
-    <div className="w-full max-w-5xl mx-auto mt-12 md:mt-4">
-      <div className="flex items-center gap-4 mb-8">
-        <h3 className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">
+    <div className="w-full">
+      <div className="flex items-center gap-4 mb-5">
+        <h3 className="text-xl md:text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400 whitespace-nowrap">
           Other Qualifications
         </h3>
         <div className="h-[1px] flex-grow bg-purple-500/30" />
@@ -445,9 +466,15 @@ const HighlightsSection: React.FC = () => {
               transition={{ duration: 0.5 }}
               className="w-full flex flex-col items-center"
             >
-              <SnakeTimeline items={eduData.timeline} />
-              <VerticalTimeline items={eduData.timeline} />
-              <OtherQualifications items={eduData.otherQualifications} />
+              <SnakeTimelineLayout
+                items={eduData.timeline}
+                otherQualifications={eduData.otherQualifications}
+              />
+              <div className="w-full flex flex-col gap-10 items-center md:hidden">
+                <VerticalTimeline items={eduData.timeline} />
+                <UniversityGradingCard className="w-full max-w-xl" />
+                <OtherQualifications items={eduData.otherQualifications} />
+              </div>
             </motion.div>
           )}
 
