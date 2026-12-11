@@ -28,9 +28,9 @@ const SkillsSection: React.FC = () => {
       .then((serverData) => {
         if (
           serverData &&
+          serverData.schemaVersion === 2 &&
           Array.isArray(serverData.skills) &&
-          serverData.skills.length > 0 &&
-          serverData.skills.some((s) => Array.isArray(s.roles) && s.roles.length > 0)
+          serverData.skills.length > 0
         ) {
           setSkillsData(serverData);
         }
@@ -190,24 +190,25 @@ const SkillsSection: React.FC = () => {
               </span>
             </button>
 
-            {categoryCounts.map(({ name, count }) => {
-              const isActive = selectedCategory === name;
-              return (
-                <button
-                  key={name}
-                  type="button"
-                  onClick={() => setSelectedCategory(name)}
-                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs md:text-sm font-medium border transition-all duration-200 ${
-                    isActive
-                      ? 'bg-purple-500/25 text-purple-200 border-purple-400 shadow-[0_0_18px_rgba(168,85,247,0.35)]'
-                      : 'bg-[#13121c]/80 text-slate-300 border-white/10 hover:border-purple-400/40 hover:text-white'
-                  }`}
-                >
-                  <span>{name}</span>
-                  <span className="text-[11px] opacity-70 font-mono">{count}</span>
-                </button>
-              );
-            })}
+            {selectedRole !== 'All' &&
+              categoryCounts.map(({ name, count }) => {
+                const isActive = selectedCategory === name;
+                return (
+                  <button
+                    key={name}
+                    type="button"
+                    onClick={() => setSelectedCategory(name)}
+                    className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs md:text-sm font-medium border transition-all duration-200 ${
+                      isActive
+                        ? 'bg-purple-500/25 text-purple-200 border-purple-400 shadow-[0_0_18px_rgba(168,85,247,0.35)]'
+                        : 'bg-[#13121c]/80 text-slate-300 border-white/10 hover:border-purple-400/40 hover:text-white'
+                    }`}
+                  >
+                    <span>{name}</span>
+                    <span className="text-[11px] opacity-70 font-mono">{count}</span>
+                  </button>
+                );
+              })}
           </div>
 
           {/* Secondary Filter Row: Featured Only */}
