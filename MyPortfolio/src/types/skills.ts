@@ -33,6 +33,7 @@ export const SKILL_CATEGORIES = [
   'Programming Languages',
   'AI Frameworks & LLMs',
   'ML & Data Science',
+  'Functional Skills',
   'Methodologies',
   'BI & Data Analytics',
   'Governance & Reporting',
