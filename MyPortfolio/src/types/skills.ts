@@ -13,7 +13,7 @@ export type CareerRole =
   | 'Project Manager'
   | 'Business Analyst'
   | 'QA Engineer'
-  | 'Hobbies & Design';
+  | 'Hobbies';
 
 // Ordered list of selectable roles for the top filter bar
 export const CAREER_ROLES: CareerRole[] = [
@@ -22,7 +22,7 @@ export const CAREER_ROLES: CareerRole[] = [
   'Project Manager',
   'Business Analyst',
   'QA Engineer',
-  'Hobbies & Design',
+  'Hobbies',
 ];
 
 // Clean category names (roles can share category names like Programming Languages or Tools with role-specific skills)
