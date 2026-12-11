@@ -1,13 +1,33 @@
 // Proficiency tiers used instead of arbitrary percentages
 export type ProficiencyLevel = 'Familiar' | 'Intermediate' | 'Proficient' | 'Advanced';
 
-// Available default categories for filtering and organizing skills
+// Major career tracks aligned with Hiruni's target roles
+export type CareerRole =
+  | 'Full-Stack & SWE'
+  | 'AI & ML Engineer'
+  | 'Project Manager'
+  | 'Business Analyst'
+  | 'QA Engineer';
+
+// Ordered list of selectable career roles for the top filter bar
+export const CAREER_ROLES: CareerRole[] = [
+  'Full-Stack & SWE',
+  'AI & ML Engineer',
+  'Project Manager',
+  'Business Analyst',
+  'QA Engineer',
+];
+
+// Available categories for organizing and sub-filtering skills
 export const SKILL_CATEGORIES = [
   'Frontend',
-  'Programming Languages',
   'Backend',
+  'Programming Languages',
   'Database',
   'AI & ML',
+  'PM & Agile',
+  'Business Analysis & BI',
+  'QA & Testing',
   'DevOps & Cloud',
   'Design & Creative Tools',
   'Tools',
@@ -22,6 +42,7 @@ export interface SkillItem {
   description: string;
   featured?: boolean;
   iconKey?: string;
+  roles?: CareerRole[];
 }
 
 // Represents the entire Skills section payload saved in MongoDB
