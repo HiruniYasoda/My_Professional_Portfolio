@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { BarChart3, Bot, Briefcase, Code2, Kanban, ShieldCheck } from 'lucide-react';
+import { BarChart3, Bot, Briefcase, Code2, Kanban, Palette, ShieldCheck } from 'lucide-react';
 import { CAREER_ROLES, CareerRole } from '../types/skills';
 
 export type SelectedRoleFilter = 'All' | CareerRole;
@@ -27,6 +27,8 @@ function getRoleIcon(role: SelectedRoleFilter): React.ReactNode {
       return <BarChart3 size={15} />;
     case 'QA Engineer':
       return <ShieldCheck size={15} />;
+    case 'Hobbies & Design':
+      return <Palette size={15} />;
     case 'All':
     default:
       return <Briefcase size={15} />;
