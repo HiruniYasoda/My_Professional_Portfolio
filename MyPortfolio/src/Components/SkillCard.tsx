@@ -23,6 +23,8 @@ function getLevelBadgeStyle(level: ProficiencyLevel): string {
       return 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30';
     case 'Intermediate':
       return 'bg-white/10 text-slate-200 border-white/15';
+    case 'Enthusiast':
+      return 'bg-pink-500/15 text-pink-300 border-pink-400/35';
     case 'Familiar':
     default:
       return 'bg-slate-800/80 text-slate-300 border-slate-600/40';
