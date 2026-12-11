@@ -437,9 +437,8 @@ const HighlightsSection: React.FC = () => {
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab.toLowerCase() as any)}
-                  className={`relative px-5 md:px-8 py-2.5 rounded-full text-sm md:text-base font-semibold transition-colors duration-300 z-10 ${
-                    isActive ? 'text-white' : 'text-slate-400 hover:text-white'
-                  }`}
+                  className={`relative px-5 md:px-8 py-2.5 rounded-full text-sm md:text-base font-semibold transition-colors duration-300 z-10 ${isActive ? 'text-white' : 'text-slate-400 hover:text-white'
+                    }`}
                 >
                   {isActive && (
                     <motion.div
