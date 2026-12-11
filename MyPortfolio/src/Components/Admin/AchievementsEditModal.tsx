@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Save, Plus, Trash2, Trophy, Star, Image as ImageIcon } from 'lucide-react';
 import { ImageDropzone } from './ImageDropzone';
@@ -37,6 +37,16 @@ export const AchievementsEditModal: React.FC<AchievementsEditModalProps> = ({
   const [teamLogo, setTeamLogo] = useState(initialData.teamLogo || 'II.png');
   const [youtubeUrl, setYoutubeUrl] = useState(initialData.youtubeUrl || 'https://youtube.com');
   const [achievements, setAchievements] = useState<AchievementItem[]>(initialData.achievements || []);
+
+  // Keep modal state synced with latest achievements data whenever opened
+  useEffect(() => {
+    if (isOpen) {
+      setTeamName(initialData.teamName || 'Idea Igniters');
+      setTeamLogo(initialData.teamLogo || 'II.png');
+      setYoutubeUrl(initialData.youtubeUrl || 'https://youtube.com');
+      setAchievements(initialData.achievements || []);
+    }
+  }, [isOpen, initialData]);
 
   if (!isOpen) return null;
 
