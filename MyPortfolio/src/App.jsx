@@ -45,7 +45,10 @@ export default function App() {
           </div>
           <About />
           <TechnicalSkills />
-          <Education />
+          <div id="education">
+            <Education />
+          </div>
+          <Achievements />
           <Projects />
 
           <Contact />
